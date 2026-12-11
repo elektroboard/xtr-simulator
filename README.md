@@ -9,7 +9,7 @@ A single-file, offline browser simulator for designing 4–20 mA / 0–20 mA cur
 - XTR111: regulator-based 4 mA offset, voltage-output mode, Q2/R3 current limiter.
 - XTR200: current and voltage (×3.75) modes, VREF-based offset divider, optional external transistor, OD pin.
 
-The interface is currently in Turkish.
+The interface is available in Turkish and English (TR / EN button in the header).
 
 ## Disclaimer
 This software is provided "as is", without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, and accuracy. The author is not liable for any damage, loss, or malfunction arising from its use.
