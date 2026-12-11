@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XTR111 Devre Simülatörü</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#d8dde7;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--wire:#2b3a55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:14px 20px;background:#1d2433;color:#fff;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{margin:0;font-size:18px}
+header span{color:#aab4c8;font-size:12.5px}
+.wrap{display:grid;grid-template-columns:1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
+#sticky{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid var(--acc);padding:6px 16px;display:flex;gap:22px;flex-wrap:wrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#sticky span{color:var(--mut);font-size:12px}#sticky b{font-size:17px;color:var(--acc)}#sticky .w{color:var(--bad)}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.params .card{margin:0;padding:10px 12px}
+.params .row{grid-template-columns:1fr 78px 30px;margin:3px 0}
+.params .row label{font-size:13px}
+.params input[type=range]{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;align-items:center;margin:4px 0}
+.row.sl{grid-template-columns:1fr 110px 34px}
+.row label{color:var(--ink)}
+.row .u{color:var(--mut);font-size:12px}
+input[type=number],select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+input[type=range]{grid-column:1/4;width:100%;margin:0 0 2px}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600}
+.sub{color:var(--mut);font-size:12px;margin:2px 0 6px}
+.dim{opacity:.45}
+button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{color:#fff;filter:brightness(1.1)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fafbfd}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut)}
+.kpi.main b{color:var(--acc)}
+.msgs{margin:10px 0 0;padding:0;list-style:none}
+.msgs li{padding:5px 9px;border-radius:6px;margin:4px 0;font-size:13px}
+.msgs .ok{background:#e8f7ee;color:#14532d}
+.msgs .warn{background:#fff4e0;color:#7a4a00}
+.msgs .bad{background:#fde8e8;color:#8a1c1c}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}
+svg text{font-family:"Segoe UI",sans-serif}
+#chart{width:100%;height:330px;display:block;cursor:crosshair}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.toolbar input[type=number]{width:70px}
+.note{color:var(--mut);font-size:12px}
+@keyframes flow{to{stroke-dashoffset:-28}}
+#flow{animation:flow 1s linear infinite}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.side .card:first-child{padding-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.two>.card,.main .card{margin:0}
+.side{display:grid;gap:14px}
+@media(max-width:1150px){.main,.two{grid-template-columns:1fr}}
+.wrap>.card{margin:0}
+input[type=text]{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+.toolbar input[type=text]{width:64px}
+.check{list-style:none;margin:0;padding:0}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.check li i{font-style:normal;font-weight:700;text-align:center}
+.check .ok i{color:var(--ok)}.check .bad i{color:var(--bad)}.check .warn i{color:var(--warn)}.check .man i{color:var(--mut)}
+.check small{display:block;color:var(--mut)}
+.bar{height:8px;background:#e5e8ef;border-radius:4px;overflow:hidden;min-width:60px}
+.bar>div{height:100%;background:var(--acc)}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+td.okc{color:var(--ok);font-weight:600}td.badc{color:var(--bad);font-weight:600}td.warnc{color:var(--warn);font-weight:600}
+.params{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.devsw{display:inline-flex;margin:0 10px}
+.devsw button{padding:6px 18px;border:1px solid #aab4c8;background:transparent;color:#fff;font-weight:700;border-radius:0}
+.devsw button:first-child{border-radius:7px 0 0 7px}.devsw button:last-child{border-radius:0 7px 7px 0;border-left:0}
+.devsw button.on{background:#fff;color:#1d2433}
+body.is200 .d111,body:not(.is200) .d200{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">XTR111 Devre Simülatörü</h1>
+  <div class="devsw"><button id="dev111" class="on">XTR111</button><button id="dev200">XTR200</button></div>
+  <span id="hsub">Gerilim → akım çevirici (4–20 mA / 0–20 mA / 0–5 V) · Model: TI XTR111 veri sayfası SBOS375D</span>
+</header>
+
+<div id="sticky"></div>
+<div class="wrap">
+  <div class="card">
+    <h2>Hızlı Başlangıç</h2>
+    <div class="presets" id="presets"></div>
+    <div class="sub" style="margin-top:8px">Bir ön ayar seçince direnç değerleri otomatik hesaplanıp E96 değerlerine yuvarlanır. Bölücülü ön ayarlarda kaynak Rin+Rb (≈10 kΩ) yükünü sürer; PWM kullanılıyorsa önce RC filtre koy.</div>
+  </div>
+
+
+<div class="main">
+ <div class="params">
+  <div class="card" id="pBesleme"><h2>Besleme ve Giriş</h2></div>
+  <div class="card" id="pLoad"><h2 id="h_pLoad">Yük ve Dış MOSFET</h2></div>
+  <div class="card" id="pVout"><h2 id="h_pVout">Gerilim Çıkışı (EVM: J2)</h2></div>
+  <div class="card d111" id="pLim"><h2>Akım Sınırı (Q2 + R3) ve Çıkış</h2></div>
+  <div class="card" id="pNet"><h2 id="h_pNet">Giriş Seviye Kaydırma (VIN pini)</h2></div>
+  <div class="card" id="pSet"><h2>Akım Ayarı (SET pini)</h2></div>
+  <div class="card d111" id="pReg"><h2>Regülatör (REGF / REGS)</h2></div>
+  <div class="card" id="pEnv"><h2>Ortam ve Model</h2></div>
+  <div class="card" style="grid-column:1/-1">
+    <h2>Direnç Hesaplayıcı</h2>
+    <div class="sub">İstenen giriş ve çıkış aralığını gir, RSET ve ofset dirençlerini hesaplasın.</div>
+    <div class="row"><label>Giriş min</label><input type="text" inputmode="decimal" id="cVmin" value="0" step="any"><span class="u">V</span></div>
+    <div class="row"><label>Giriş max</label><input type="text" inputmode="decimal" id="cVmax" value="5" step="any"><span class="u">V</span></div>
+    <div class="row"><label id="l_cImin">Çıkış min</label><input type="text" inputmode="decimal" id="cImin" value="4" step="any"><span class="u" id="u_cImin">mA</span></div>
+    <div class="row"><label id="l_cImax">Çıkış max</label><input type="text" inputmode="decimal" id="cImax" value="20" step="any"><span class="u" id="u_cImax">mA</span></div>
+    <div class="row" id="row_cIfs" style="display:none"><label>Tam skala akım</label><input type="text" inputmode="decimal" id="cIfs" value="20" step="any"><span class="u">mA</span></div>
+    <label class="chk"><input type="checkbox" id="cE96" checked> Sonucu E96 değerine yuvarla</label>
+    <div style="display:flex;gap:8px"><button class="pri" id="cApply">Hesapla ve Uygula</button></div>
+    <div class="sub" id="cInfo" style="margin-top:8px"></div>
+  </div>
+ </div>
+ <div class="side">
+  <div class="card">
+    <h2>Devre Şeması (canlı)</h2>
+    <svg id="svg" viewBox="0 0 860 540" width="100%"></svg>
+  </div>
+  <div class="card">
+    <h2>Çalışma Noktası</h2>
+    <div class="kpis" id="kpis"></div>
+    <ul class="msgs" id="msgs"></ul>
+  </div>
+ </div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Giriş – Çıkış Karakteristiği</h2>
+    <div class="toolbar">
+      <label>Gösterilen:
+        <select id="metric" style="width:auto"><option value="i">Çıkış akımı (mA)</option><option value="v">Yük gerilimi (V)</option></select></label>
+      <label>Kaynak aralığı <input type="text" inputmode="decimal" id="xmin" value="0" step="any"> – <input type="text" inputmode="decimal" id="xmax" value="5.5" step="any"> V</label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="band" checked> En kötü durum bandı</label>
+    </div>
+    <canvas id="chart"></canvas>
+    <div class="note">Grafiğe tıklayıp sürükleyerek giriş gerilimini değiştirebilirsin. Mavi çizgi: seçili modelin sonucu; açık mavi bant: direnç toleransı + ofset/kazanç hatası dahil en kötü durum.</div>
+  </div>
+
+  <div class="card">
+    <h2>Tarama Tablosu (tasarım aralığı)</h2>
+    <table id="tbl"></table>
+  </div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Hata Bütçesi (tasarım aralığında, % span)</h2>
+    <div class="sub">Her kaynak tek başına değiştirilip uç noktalardaki en büyük sapma alınır. Toplam: en kötü durum (doğrusal toplam) ve RSS (istatistiksel).</div>
+    <table id="budget"></table>
+    <div class="sub" id="budgetNote" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <h2>Besleme – Yük Uyumu</h2>
+    <div class="sub">Tasarımın tam skala akımında (IFS) her besleme için sürülebilecek en büyük yük ve kısa devrede MOSFET'in harcayacağı güç.</div>
+    <table id="supply"></table>
+    <div class="sub" id="supplyNote" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Malzeme Listesi (BOM)</h2>
+    <div class="sub">Değerler mevcut ayarlardan, güçler tam skala noktasından hesaplanır. Önerilen güç sınıfı en az 2× pay bırakır.</div>
+    <table id="bom"></table>
+  </div>
+  <div class="card">
+    <h2>Tasarım Kontrol Listesi</h2>
+    <ul class="check" id="check"></ul>
+  </div>
+</div>
+
+  <div class="card note d200">
+    <b>Model hakkında (XTR200).</b> Akım modu: IOUT = 10·VIN/RSET (SET gerilimi VIN'e eşit, ≤ 5 V). Gerilim modu (MODE = GND): VOUT = 3.75·VIN sabit kazanç (RSET etkisiz, en çok 18.75 V). Doğrusal giriş aralığı 0–5 V. Çıkış transistörü çipin içinde (PMOS); IS ve VG pinleri kısa devre edilir, istenirse harici PNP/PMOS (Q1) bağlanıp çip gücü düşürülür (akım yine çipin 50 Ω algılama direncinden geçer). Dahili kısa devre akım sınırı 30/40/45 mA (min/tip/maks). Uyum payı tipik 2.2 V, öneri ≥ 2.5 V. 4–20 mA için INPUT pinine harici referanstan (VREF) Rin/Rb bölücüsü eklenir: VOS = 4 mA·RSET/10; XTR200'de regülatör ve SET-Vreg direnci yoktur. Hata bütçesi veri sayfasının maksimum değerlerini kullanır: VOS 800 µV, span %0.065, ofset akımı 10 µA, doğrusalsızlık %0.003, sürüklenmeler 3 µV/°C, 2 ppm/°C, 60 nA/°C. Statik (DC) model; EF uyarı sürelerini, gürültüyü ve geçici olayları içermez. Kaynak: SBOSAL6A, SBOU323.
+  </div>
+  <div class="card note d111">
+    <b>Model hakkında.</b> Kullanılan bağıntılar: IOUT = 10·VIN/RSET; çıkış dış P‑MOSFET ile kaskodlanır, uyum gerilimi ≈ VSP − 2 V; IS pini ≈ VSP − 1.4 V; VIN doğrusal aralığı 0…min(12 V, VSP − 2.3 V); regülatör VREGF = 3 V·(R1+R2)/R2 (en çok 5 mA, iç referans 2.85–3.15 V yani ±%5). Hata bütçesi ve en kötü durum bandı veri sayfasındaki maksimum değerleri kullanır: VOS 1.5 mV, span %0.1, ofset %0.02, doğrusalsızlık %0.02, sürüklenmeler 1.5 µV/°C, 5 ppm/°C, 30 ppm/°C.
+    Pozitif ofset (ör. 4 mA) için VIN pinine bir Rin/Rb bölücüsü (Vreg'e bağlı) kullanılır; SET pininden Vreg'e Rofs ise sıfır seviyesini <i>aşağı</i> kaydırır (veri sayfası §6.3.7).
+    Simülatör statik (DC) davranışı modeller; gürültü, glitch, zamansal tepki ve EMI/koruma elemanları dahil değildir. Kritik tasarımları veri sayfası ve gerçek devre ölçümüyle doğrula.
+  </div>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+
+/* ---------------- Parametre alanları ---------------- */
+const GROUPS={
+ pBesleme:[
+  {id:'vsp',l:'VSP besleme',u:'V',v:24,slider:[0,44,0.1]},
+  {id:'vsrc',l:'Kaynak gerilimi (Vk)',u:'V',v:2.5,slider:[0,12,0.001]},
+  {id:'rsrc',l:'Kaynak iç direnci',u:'Ω',v:0}
+ ],
+ pNet:[
+  {id:'useNet',type:'check',l:'J3 takılı – Rb bölücüsü (4 mA kaydırma)',v:true},
+  {id:'rin',l:'Rin (kaynak → VIN)',u:'kΩ',v:2},
+  {id:'rb',l:'Rb (VIN → Vreg)',u:'kΩ',v:8},
+  {id:'vref',l:'VREF (harici referans)',u:'V',v:3.3,dev:'200'}
+ ],
+ pSet:[
+  {id:'rset',l:'RSET (SET → GND)',u:'kΩ',v:2.5},
+  {id:'useOfs',type:'check',l:'Rofs kullan (SET → Vreg)',v:false,dev:'111'},
+  {id:'rofs',l:'Rofs',u:'kΩ',v:120,dev:'111'}
+ ],
+ pReg:[
+  {id:'vregSet',l:'İstenen Vreg (3–15 V)',u:'V',v:5},
+  {id:'r1',l:'R1 (REGF → REGS)',u:'kΩ',v:2},
+  {id:'r2',l:'R2 (REGS → GND)',u:'kΩ',v:3},
+  {id:'vregShow',type:'info',l:'Vreg = 3V·(R1+R2)/R2'},
+  {id:'vregNote',type:'info',l:'Vreg yazınca R2 sabit kalır, R1 = R2·(Vreg/3 − 1) hesaplanır (E96 kutusu işaretliyse yuvarlanır).'}
+ ],
+ pLoad:[
+  {id:'rl',l:'Yük direnci RL (hat dahil)',u:'Ω',v:250},
+  {id:'head',l:'Uyum payı (VSP − …)',u:'V',v:2.0},
+  {id:'fetmax',l:'MOSFET güç sınırı',u:'mW',v:1000},
+  {id:'useExt',type:'check',l:'Harici PNP/PMOS (Q1) kullan',v:false,dev:'200'},
+  {id:'odEn',type:'check',l:'Çıkış etkin (OD → GND, JP2 takılı)',v:true,dev:'200'}
+ ],
+ pVout:[
+  {id:'useV',type:'check',l:'Gerilim çıkışı modu (RL toprağa)',v:false},
+  {id:'readAt',type:'select',l:'Okuma noktası',opts:[['vout','VOUT (RL üzerinde)'],['voutf','VOUT_F (R7/C4 sonrası)']],v:'vout',dev:'111'},
+  {id:'rnext',l:'Okuyucu giriş direnci (0 = ∞)',u:'kΩ',v:1000},
+  {id:'rf',l:'R7 (filtre seri direnci)',u:'kΩ',v:10,dev:'111'},
+  {id:'cf',l:'C4 (filtre kondansatörü)',u:'nF',v:10,dev:'111'},
+  {id:'vShow',type:'info',l:''}
+ ],
+ pLim:[
+  {id:'useLim',type:'check',l:'Q2 akım sınırlayıcı kullan (EVM)',v:true},
+  {id:'r3',l:'R3 (IS → Q3 source)',u:'Ω',v:15},
+  {id:'vbe',l:'Q2 VBE (25 °C, −2 mV/°C)',u:'mV',v:550},
+  {id:'r5',l:'R5 (çıkış seri direnci)',u:'Ω',v:15},
+  {id:'limShow',type:'info',l:''}
+ ],
+ pEnv:[
+  {id:'ta',l:'Maks. ortam sıcaklığı',u:'°C',v:60},
+  {id:'tmin',l:'Min. ortam sıcaklığı',u:'°C',v:-20},
+  {id:'tc',l:'Direnç sıcaklık katsayısı',u:'ppm',v:25},
+  {id:'theta',l:'RθJA (DGQ 57.7, DRC 53.2)',u:'°C/W',v:57.7},
+  {id:'tol',l:'Direnç toleransı',u:'%',v:0.1},
+  {id:'model',type:'select',l:'Model',opts:[['ideal','İdeal (hatasız)'],['typ','Tipik (katalog)']],v:'typ'}
+ ]
+};
+for(const [pid,items] of Object.entries(GROUPS)){
+  const box=$(pid);
+  for(const it of items){
+    if(it.type==='check'){
+      const l=document.createElement('label');l.className='chk'+(it.dev?' d'+it.dev:'');l.id='row_'+it.id;
+      l.innerHTML=`<input type="checkbox" id="${it.id}" ${it.v?'checked':''}> <span id="t_${it.id}">${it.l}</span>`;box.appendChild(l);continue;
+    }
+    if(it.type==='info'){
+      const d=document.createElement('div');d.className='sub';d.id=it.id;d.textContent=it.l;box.appendChild(d);continue;
+    }
+    const r=document.createElement('div');r.className='row'+(it.dev?' d'+it.dev:'');r.id='row_'+it.id;
+    if(it.type==='select'){
+      r.innerHTML=`<label>${it.l}</label><select id="${it.id}" style="grid-column:2/4">${it.opts.map(o=>`<option value="${o[0]}" ${o[0]===it.v?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+    }else{
+      r.innerHTML=`<label>${it.l}</label><input type="text" inputmode="decimal" id="${it.id}" value="${it.v}" step="any"><span class="u">${it.u}</span>`+
+       (it.slider?`<input type="range" id="${it.id}_s" min="${it.slider[0]}" max="${it.slider[1]}" step="${it.slider[2]}" value="${it.v}">`:'');
+    }
+    box.appendChild(r);
+  }
+}
+const pf=v=>parseFloat(String(v).replace(',','.'));
+let DEV='111';
+const num=id=>{const v=pf($(id).value);return isFinite(v)?v:0};
+const chk=id=>$(id).checked;
+function readP(){
+  const P={vsp:num('vsp'),vsrc:num('vsrc'),rsrc:num('rsrc'),useNet:chk('useNet'),rin:num('rin'),rb:num('rb'),
+    rset:num('rset'),useOfs:chk('useOfs'),rofs:num('rofs'),r1:num('r1'),r2:num('r2'),rl:num('rl'),head:num('head'),
+    fetmax:num('fetmax'),useLim:chk('useLim'),r3:num('r3'),r5:num('r5'),vbe:num('vbe'),ta:num('ta'),tmin:num('tmin'),tc:num('tc'),theta:num('theta'),tol:num('tol')/100,model:$('model').value,
+    useV:chk('useV'),readF:$('readAt').value==='voutf',rnext:num('rnext'),rf:num('rf'),cf:num('cf'),
+    dev:DEV,vref:num('vref'),ext:chk('useExt'),od:chk('odEn')};
+  if(DEV==='200'){P.useLim=false;P.useOfs=false;P.readF=false;P.r5=0;P.r3=0}
+  P.rlRaw=P.rl;Object.assign(P,vModel(P));P.rl=P.reff;
+  return P;
+}
+const par=(a,b)=>isFinite(b)?a*b/(a+b):a;
+function vModel(P){ // gerilim çıkışı: RL ∥ okuyucu (ve filtre kolu), filtre bölücüsü
+  if(!P.useV)return {reff:P.rl,kf:1,zout:NaN,tau:0};
+  const RL=Math.max(P.rl,1e-6),rn=P.rnext>0?P.rnext*1000:Infinity,rf=Math.max(P.rf,0)*1000;
+  const branch=P.readF?rf+rn:rn;
+  const reff=par(RL,branch),kf=P.readF&&isFinite(rn)?rn/(rf+rn):1;
+  const zout=P.readF?par(RL+rf,rn):par(RL,rn);
+  const tau=P.readF?zout*Math.max(P.cf,0)*1e-9:0;
+  return {reff,kf,zout,tau};
+}
+
+/* ---------------- Çekirdek hesap ---------------- */
+// d: {k:[R1,R2,RSET,ROFS,RIN,RB çarpanları], vos(V), span(oran), ios(mA)}
+const NOM={k:[1,1,1,1,1,1],vos:0,span:0,ios:0};
+const TYP={k:[1,1,1,1,1,1],vos:0.3e-3,span:0.00015,ios:0.00002*20};
+const TYP2={k:[1,1,1,1,1,1],vos:0.2e-3,span:0.0001,ios:0.002};
+function vregOf(P,R1,R2,vr=1){let v=(R1>0&&R2>0)?3*vr*(R1+R2)/R2:3*vr;return Math.min(v,15,Math.max(P.vsp-1,0));}
+const seriesR=P=>(P.useLim?Math.max(P.r3,0):0)+Math.max(P.r5,0);
+function ilimAt(P,T){
+  if(P.dev==='200')return 40; // Q2: IOUT·R3 = VBE(T) olduğunda gate kısılır
+  if(!P.useLim||!(P.r3>0))return Infinity;
+  return Math.max(P.vbe/1000-0.002*(T-25),0.2)/P.r3*1000; // mA
+}
+function core(vs,P,d){
+  const R1=P.r1*d.k[0],R2=P.r2*d.k[1],RSET=P.rset*d.k[2],ROFS=P.rofs*d.k[3],RIN=P.rin*d.k[4],RB=P.rb*d.k[5];
+  const is2=P.dev==='200';
+  const vreg=is2?P.vref*(d.vr||1):vregOf(P,R1,R2,d.vr||1);
+  let vin;
+  if(P.useNet&&RB>0){
+    const rt=Math.max(RIN+P.rsrc/1000,1e-9);
+    vin=(vs/rt+vreg/RB)/(1/rt+1/RB);
+  }else vin=vs;
+  vin+=d.vos;
+  const vmax=is2?5:Math.min(12,P.vsp-2.3);
+  const vinEff=Math.max(0,Math.min(vin,Math.max(vmax,0)));
+  const clipped=vin>vmax+1e-9||vin<0;
+  let iset=RSET>0?vinEff/RSET:0;                 // mA (V/kΩ)
+  if(P.useOfs&&ROFS>0) iset-=(vreg-vinEff)/ROFS;  // Rofs seviye kaydırma (aşağı)
+  const setClamp=iset<0; if(iset<0)iset=0;
+  let iideal=10*iset*(1+d.span)+d.ios; if(iideal<0)iideal=0;
+  if(is2&&P.useV){iideal=3.75*vinEff*(1+d.span)/Math.max(P.rl,1e-6)*1000;iset=vinEff/Math.max(P.rset,1e-9)}
+  if(is2&&!P.od)iideal=0;
+  const rs=seriesR(P);                                              // R3+R5 (Ω)
+  const icomp=Math.max(P.vsp-P.head,0)/Math.max((P.rl+rs)/1000,1e-9); // mA
+  const ilim=ilimAt(P,P.ta);
+  let i=Math.min(iideal,icomp,ilim,is2?49:41);
+  const compLim=iideal>icomp+1e-9&&icomp<=ilim;
+  const limLim=iideal>ilim+1e-9&&ilim<icomp;
+  const vload=i*P.rl/1000,vout=vload*(P.kf||1);
+  return {vout,vreg,vin,vinEff,vmax,clipped,iset,setClamp,iideal,icomp,ilim,limLim,rs,i,compLim,vload,
+    R:{R1,R2,RSET,ROFS,RIN,RB}};
+}
+function modelD(P){return P.model==='ideal'?NOM:(P.dev==='200'?TYP2:TYP);}
+
+// En kötü durum: tüm direnç köşeleri x ofset/kazanç işaretleri
+function worstBand(vs,P){
+  let lo=1e9,hi=-1e9;
+  const t=P.tol;
+  for(let m=0;m<64;m++){
+    const k=[];for(let b=0;b<6;b++)k.push(m>>b&1?1+t:1-t);
+    for(let s=0;s<16;s++){
+      const d=P.dev==='200'?{k,vos:(s&1?1:-1)*0.8e-3,span:(s&2?1:-1)*0.00065,ios:(s&4?1:-1)*0.01,vr:s&8?1.001:0.999}:{k,vos:(s&1?1:-1)*1.5e-3,span:(s&2?1:-1)*0.001,ios:(s&4?1:-1)*0.0002*20,vr:s&8?1.05:0.95};
+      const r=core(vs,P,d);
+      if(r.i<lo)lo=r.i; if(r.i>hi)hi=r.i;
+    }
+  }
+  return [lo,hi];
+}
+
+/* ---------------- Şema ---------------- */
+const svg=$('svg');let TARGET=svg;
+function el(tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;TARGET.appendChild(e);return e}
+const W='#2b3a55';
+function wire(d){return el('path',{d,fill:'none',stroke:W,'stroke-width':1.8,'stroke-linejoin':'round'})}
+function dot(x,y){return el('circle',{cx:x,cy:y,r:3.2,fill:W})}
+function txt(x,y,s,o={}){return el('text',Object.assign({x,y,'font-size':12,fill:'#1d2433'},o),s)}
+function resV(x,y1,y2,id){el('rect',{x:x-7,y:y1,width:14,height:y2-y1,fill:'#fff',stroke:W,'stroke-width':1.8,rx:2,id:'g_'+id})}
+function resH(x1,x2,y,id){el('rect',{x:x1,y:y-7,width:x2-x1,height:14,fill:'#fff',stroke:W,'stroke-width':1.8,rx:2,id:'g_'+id})}
+function gnd(x,y){wire(`M${x} ${y}V${y+6}`);wire(`M${x-10} ${y+6}H${x+10}`);wire(`M${x-6} ${y+10}H${x+6}`);wire(`M${x-2.5} ${y+14}H${x+2.5}`)}
+function flag(x,y,dir){ // Vreg net etiketi
+  txt(x,y,'Vreg',{'text-anchor':dir==='l'?'end':'middle','font-size':11,fill:'#b45309','font-weight':700});
+}
+(function buildSchematic(){
+  // IC gövdesi
+  el('rect',{x:340,y:120,width:160,height:300,rx:7,fill:'#eaf0ff',stroke:W,'stroke-width':2});
+  txt(420,262,'XTR111',{'text-anchor':'middle','font-size':20,'font-weight':700});
+  txt(420,282,'V→I çevirici',{'text-anchor':'middle','font-size':11,fill:'#667085'});
+  const pin=(x,y,s,a)=>txt(x,y+4,s,{'text-anchor':a,'font-size':11,fill:'#344'});
+  pin(346,160,'VIN (6)','start');pin(346,210,'SET (7)','start');pin(346,330,'REGS (4)','start');pin(346,370,'REGF (5)','start');
+  pin(494,190,'IS (2)','end');pin(494,250,'VG (3)','end');pin(494,340,'EF (8)','end');pin(494,380,'OD (9)','end');
+  pin(426,134,'VSP (1)','start');pin(426,412,'GND (10)','start');
+  // VSP
+  wire('M420 50V120');wire('M380 50H460');txt(470,45,'',{id:'s_vsp','font-weight':700});
+  wire('M420 420V500');gnd(420,500);
+  // Giriş kaynağı
+  el('circle',{cx:50,cy:185,r:16,fill:'#fff',stroke:W,'stroke-width':1.8});txt(50,190,'Vk',{'text-anchor':'middle','font-size':12});
+  wire('M50 169V160H90');wire('M50 201V225');gnd(50,225);
+  txt(50,258,'',{id:'s_vsrc','text-anchor':'middle','font-weight':700});
+  resH(90,150,160,'rin');txt(120,144,'',{id:'s_rin','text-anchor':'middle'});
+  wire('M150 160H340');dot(200,160);
+  wire('M200 160V135');resV(200,95,135,'rb');wire('M200 95V88');
+  // J3 jumper (Rb ile Vreg arası): tıklanınca takılır/çıkarılır
+  el('circle',{cx:200,cy:84,r:3.5,fill:'#fff',stroke:W,'stroke-width':1.6});
+  el('circle',{cx:200,cy:64,r:3.5,fill:'#fff',stroke:W,'stroke-width':1.6});
+  el('rect',{x:193,y:58,width:14,height:32,rx:3,fill:'#1d2433',opacity:.85,id:'j3bar'});
+  el('rect',{x:186,y:52,width:28,height:44,fill:'transparent',id:'j3hit',style:'cursor:pointer'});
+  txt(184,72,'J3',{'text-anchor':'end','font-weight':700,'font-size':12});
+  txt(184,85,'',{id:'s_j3','text-anchor':'end','font-size':10,fill:'#667085'});
+  wire('M200 60V52');flag(200,46,'m');txt(190,119,'',{id:'s_rb','text-anchor':'end'});
+  txt(292,152,'',{id:'s_vin','text-anchor':'middle','font-size':11,fill:'#1d4ed8','font-weight':700});
+  // SET
+  wire('M340 210H270');dot(270,210);txt(306,202,'',{id:'s_set','text-anchor':'middle','font-size':11,fill:'#1d4ed8','font-weight':700});
+  wire('M270 210V235');resV(270,235,275,'rset');wire('M270 275V290');gnd(270,290);txt(256,259,'',{id:'s_rset','text-anchor':'end'});
+  wire('M270 210H220');resH(150,220,210,'rofs');wire('M150 210H134');flag(130,214,'l');txt(185,194,'',{id:'s_rofs','text-anchor':'middle'});
+  // Regülatör
+  wire('M340 330H110V440H150');wire('M340 370H150');dot(150,370);dot(150,440);
+  wire('M150 370V385');resV(150,385,425,'r1');wire('M150 425V440');
+  wire('M150 440V455');resV(150,455,495,'r2');wire('M150 495V510');gnd(150,510);
+  dot(230,370);wire('M230 370V356');flag(230,350,'m');
+  txt(164,409,'',{id:'s_r1'});txt(164,479,'',{id:'s_r2'});
+  txt(160,444,'',{id:'s_regs','font-size':11,'font-weight':700,fill:'#b45309'});
+  txt(240,392,'',{id:'s_vreg','font-weight':700,fill:'#b45309'});
+  // MOSFET
+  wire('M500 190H545');resH(545,595,190,'r3');wire('M595 190H660V213H630');txt(570,178,'',{id:'s_r3','text-anchor':'middle','font-size':11});
+  wire('M630 287H660V296');resV(660,296,322,'r5');wire('M660 322V330');txt(676,313,'',{id:'s_r5','font-size':11});
+  wire('M500 250H606');
+  // Q2 (PNP akım sınırlayıcı): E → IS, B → R3'ün FET tarafı, C → VG
+  [wire('M525 190V222H554'),wire('M605 190V222H578'),wire('M566 234V250'),
+   el('circle',{cx:566,cy:222,r:12,fill:'#fff',stroke:W,'stroke-width':1.8}),
+   txt(566,226,'Q2',{'text-anchor':'middle','font-size':10,'font-weight':700}),
+   txt(538,216,'E',{'font-size':9,fill:'#667085'}),txt(586,216,'B',{'font-size':9,fill:'#667085'}),txt(570,246,'C',{'font-size':9,fill:'#667085'}),
+   dot(525,190),dot(605,190),dot(566,250)].forEach(e=>e.classList.add('q2el'));
+  el('circle',{cx:610,cy:250,r:4,fill:'#fff',stroke:W,'stroke-width':1.6});
+  wire('M618 205V295');wire('M630 205V225');wire('M630 237V263');wire('M630 275V295');wire('M630 250H648');
+  txt(645,318,'Q3 P‑MOSFET',{'text-anchor':'end','font-size':11,fill:'#667085'});
+  // Yük
+  resV(660,330,400,'rl');wire('M660 400V440');gnd(660,440);
+  txt(676,369,'',{id:'s_rl'});
+  // Gerilim çıkışı: R7 / C4 filtresi (J2)
+  [dot(660,326),wire('M660 326H700'),el('rect',{x:700,y:319,width:45,height:14,fill:'#fff',stroke:W,'stroke-width':1.8,rx:2}),
+   wire('M745 326H785'),dot(785,326),wire('M785 326V345'),wire('M773 345H797'),wire('M773 351H797'),wire('M785 351V362'),
+   txt(722,348,'',{id:'s_rf','text-anchor':'middle','font-size':11}),txt(801,352,'',{id:'s_cf','font-size':11}),
+   txt(785,312,'',{id:'s_voutf','text-anchor':'middle','font-weight':700,fill:'#15803d','font-size':12}),
+   txt(785,398,'',{id:'s_rn','text-anchor':'middle','font-size':10,fill:'#667085'})].forEach(e=>e.classList.add('vgrp'));
+  gnd(785,362);[...svg.querySelectorAll('path')].slice(-4).forEach(e=>e.classList.add('vgrp'));
+  // EF LED / OD
+  wire('M500 340H560');el('circle',{cx:574,cy:340,r:8,fill:'#16a34a',stroke:W,id:'led'});txt(574,362,'EF',{'text-anchor':'middle','font-size':10});
+  wire('M500 380H540');gnd(540,380);
+  // Çıkış göstergeleri
+  txt(676,236,'',{id:'s_vds','font-size':11,fill:'#667085'});
+  txt(676,252,'',{id:'s_iout','font-weight':700,'font-size':14,fill:'#1d4ed8'});
+  txt(676,385,'',{id:'s_vl','font-weight':700,fill:'#15803d'});
+  // Akış animasyonu
+  el('path',{d:'M520 190H660V330H660V430',fill:'none',stroke:'#2563eb','stroke-width':3,'stroke-dasharray':'6 8','stroke-linecap':'round',id:'flow',opacity:.0});
+})();
+
+
+/* ---- XTR200 şeması ---- */
+(function buildSchematic200(){
+  const g1=document.createElementNS(NS,'g');g1.id='sch111';
+  [...svg.childNodes].forEach(n=>g1.appendChild(n));svg.appendChild(g1);
+  const g2=document.createElementNS(NS,'g');g2.id='sch200';svg.appendChild(g2);TARGET=g2;
+  const pin=(x,y,s,a)=>txt(x,y+4,s,{'text-anchor':a,'font-size':11,fill:'#344'});
+  el('rect',{x:340,y:120,width:160,height:300,rx:7,fill:'#eaf0ff',stroke:W,'stroke-width':2});
+  txt(420,262,'XTR200',{'text-anchor':'middle','font-size':20,'font-weight':700});
+  txt(420,282,'V→I / V→V çevirici',{'text-anchor':'middle','font-size':11,fill:'#667085'});
+  txt(420,392,'dahili PMOS çıkış',{'text-anchor':'middle','font-size':10,fill:'#667085'});
+  pin(346,160,'INPUT (1)','start');pin(346,210,'SET (10)','start');pin(346,300,'MODE (2)','start');pin(346,350,'OD (4)','start');
+  pin(494,190,'IS (7)','end');pin(494,250,'VG (8)','end');pin(494,300,'OUT (6)','end');pin(494,350,'EF (3)','end');
+  pin(426,134,'VSP (5)','start');pin(426,412,'GND (9)','start');
+  // VSP ve GND
+  wire('M420 50V120');wire('M380 50H460');txt(470,45,'',{id:'t_vsp','font-weight':700});
+  wire('M420 420V500');gnd(420,500);
+  // Giriş: Vk → Rin → INPUT, Rb → VREF
+  el('circle',{cx:50,cy:185,r:16,fill:'#fff',stroke:W,'stroke-width':1.8});txt(50,190,'Vk',{'text-anchor':'middle','font-size':12});
+  wire('M50 169V160H90');wire('M50 201V225');gnd(50,225);txt(50,258,'',{id:'t_vsrc','text-anchor':'middle','font-weight':700});
+  resH(90,150,160,'rin2');txt(120,144,'',{id:'t_rin','text-anchor':'middle'});
+  wire('M150 160H340');dot(200,160);
+  wire('M200 160V135');resV(200,95,135,'rb2');wire('M200 95V70');txt(200,60,'',{id:'t_vref','text-anchor':'middle','font-weight':700,fill:'#b45309'});
+  txt(190,119,'',{id:'t_rb','text-anchor':'end'});
+  txt(292,152,'',{id:'t_vin','text-anchor':'middle','font-size':11,fill:'#1d4ed8','font-weight':700});
+  // SET → RSET
+  wire('M340 210H270');dot(270,210);txt(306,202,'',{id:'t_set','text-anchor':'middle','font-size':11,fill:'#1d4ed8','font-weight':700});
+  wire('M270 210V235');resV(270,235,275,'rset2');wire('M270 275V290');gnd(270,290);txt(256,259,'',{id:'t_rset','text-anchor':'end'});
+  // MODE (JP1) ve OD (JP2)
+  wire('M340 300H250');
+  [wire('M250 300V316'),wire('M240 316H260'),wire('M243 320H257')].forEach(e=>e.classList.add('mv'));
+  txt(244,296,'',{id:'t_mode','text-anchor':'end','font-size':11,'font-weight':700});
+  wire('M340 350H250');
+  [wire('M250 350V366'),wire('M240 366H260'),wire('M243 370H257')].forEach(e=>e.classList.add('od'));
+  txt(244,346,'',{id:'t_od','text-anchor':'end','font-size':11,'font-weight':700});
+  // IS–VG kısa devresi veya harici Q1
+  [wire('M500 190H540V250H500'),dot(540,220)].forEach(e=>e.classList.add('shr'));
+  txt(548,224,'IS–VG kısa',{'font-size':10,fill:'#667085'}).classList.add('shr');
+  [wire('M500 190H600V211'),wire('M500 250H570V225H586'),wire('M600 239V300'),
+   el('circle',{cx:600,cy:225,r:14,fill:'#fff',stroke:W,'stroke-width':1.8}),
+   txt(600,229,'Q1',{'text-anchor':'middle','font-size':10,'font-weight':700}),
+   txt(612,208,'E',{'font-size':9,fill:'#667085'}),txt(578,216,'B',{'font-size':9,fill:'#667085'}),txt(612,262,'C',{'font-size':9,fill:'#667085'}),
+   txt(626,229,'PNP/PMOS',{'font-size':10,fill:'#667085'}),dot(600,300)].forEach(e=>e.classList.add('q1'));
+  // Çıkış ve yük
+  wire('M500 300H660V330');resV(660,330,400,'rl2');wire('M660 400V440');gnd(660,440);
+  txt(676,369,'',{id:'t_rl'});
+  txt(676,262,'',{id:'t_vds','font-size':11,fill:'#667085'});
+  txt(676,282,'',{id:'t_iout','font-weight':700,'font-size':14,fill:'#1d4ed8'});
+  txt(676,385,'',{id:'t_vl','font-weight':700,fill:'#15803d'});
+  // EF
+  wire('M500 350H560');el('circle',{cx:574,cy:350,r:8,fill:'#16a34a',stroke:W,id:'led2'});txt(574,372,'EF',{'text-anchor':'middle','font-size':10});
+  el('path',{d:'M520 300H660V430',fill:'none',stroke:'#2563eb','stroke-width':3,'stroke-dasharray':'6 8','stroke-linecap':'round',id:'flow2',opacity:0});
+  TARGET=svg;g2.style.display='none';
+})();
+
+/* ---------------- Biçimlendirme ---------------- */
+const fx=(x,d=3)=>isFinite(x)?x.toFixed(d):'—';
+function eng(k){ // kΩ → okunur
+  if(k>=1000)return (k/1000).toFixed(k%1000?3:0).replace(/\.?0+$/,'')+' MΩ';
+  if(k>=1)return +k.toPrecision(4)+' kΩ';
+  return +(k*1000).toPrecision(4)+' Ω';
+}
+
+
+const iregOf=(P,r)=>P.dev==='200'?(P.useNet&&P.rb>0?Math.max(r.vreg-r.vin,0)/P.rb:0):
+  (P.r1>0&&P.r2>0?r.vreg/(P.r1+P.r2):0)+(P.useNet&&P.rb>0?Math.max(r.vreg-r.vin,0)/P.rb:0)+(P.useOfs&&P.rofs>0?Math.max(r.vreg-r.vinEff,0)/P.rofs:0);
+function pd200(P,v,i,rl,ext){ // XTR200 çip gücü (mW): VSP·IQ + ayna terimi + çıkış katı
+  const mir=P.useV?0:Math.max((v-i*P.rset/10)*(i/10),0);
+  const out=ext?i*i*0.05:Math.max(v-i*rl/1000,0)*i;
+  return v*0.325+mir+out;
+}
+function upd200(P,r,vds,pic,tj){
+  const S=(id,t)=>$(id).textContent=t;
+  S('t_vsp',`VSP = ${fx(P.vsp,1)} V`);S('t_vsrc',`Vk = ${fx(P.vsrc,3)} V`);
+  S('t_rin','Rin '+eng(P.rin));S('t_rb',P.useNet?'Rb '+eng(P.rb):'Rb yok (bölücü kapalı)');
+  S('t_vref',P.useNet?`VREF = ${fx(P.vref,3)} V`:'');
+  S('t_vin',`INPUT = ${fx(r.vin,3)} V`);S('t_set',`SET = ${fx(r.vinEff,3)} V`);
+  S('t_rset','RSET '+eng(P.rset));
+  S('t_mode',P.useV?'MODE = GND → gerilim modu':'MODE açık → akım modu');
+  S('t_od',P.od?'OD = GND → çıkış açık':'OD açık → çıkış KAPALI');
+  S('t_rl','RL '+eng(P.rlRaw/1000));S('t_vds',`VDS ≈ ${fx(vds,2)} V`);
+  S('t_iout',`IOUT = ${fx(r.i,3)} mA`);S('t_vl',P.useV?`VOUT = ${fx(r.vload,3)} V`:`VL = ${fx(r.vload,3)} V`);
+  $('g_rb2').style.opacity=P.useNet?1:.15;$('g_rset2').style.opacity=P.useV?.25:1;
+  document.querySelectorAll('#sch200 .mv').forEach(e=>e.style.display=P.useV?'':'none');
+  document.querySelectorAll('#sch200 .od').forEach(e=>e.style.display=P.od?'':'none');
+  document.querySelectorAll('#sch200 .shr').forEach(e=>e.style.display=P.ext?'none':'');
+  document.querySelectorAll('#sch200 .q1').forEach(e=>e.style.display=P.ext?'':'none');
+  $('led2').setAttribute('fill',(r.compLim||!P.od||r.clipped||r.limLim)?'#dc2626':'#16a34a');
+  const f=$('flow2');f.setAttribute('opacity',r.i>0.05?0.9:0);f.style.animationDuration=(r.i>0.05?Math.max(0.15,2.4/(1+r.i/4)):1)+'s';
+}
+
+/* ---------------- Güncelleme ---------------- */
+let state={};
+function update(){
+  const P=readP();
+  const dm=modelD(P);
+  const r=core(P.vsrc,P,dm);
+  state={P,r};
+  if(document.activeElement!==$('vregSet'))$('vregSet').value=+vregOf(P,P.r1,P.r2).toFixed(3);
+  $('vregShow').textContent=`Vreg = 3V·(R1+R2)/R2 = ${fx(vregOf(P,P.r1,P.r2),2)} V`+(P.r1>0&&P.r2>0&&3*(P.r1+P.r2)/P.r2>P.vsp-1?'  (VSP ile sınırlı)':'');
+  // Güç
+  const is2=P.dev==='200';
+  const vds=Math.max(P.vsp-(is2?0:1.4)-r.i*((is2?0:r.rs)+P.rl)/1000,0),pfet=is2&&!P.ext?0:vds*r.i;       // mW
+  const ireg=iregOf(P,r); // mA
+  const pic=is2?pd200(P,P.vsp,r.i,P.rl,P.ext):1.4*r.i+P.vsp*0.5+Math.max(P.vsp-r.vreg,0)*ireg; // mW
+  const tj=P.ta+P.theta*pic/1000;
+  // Şema metinleri
+  const S=(id,t)=>$(id).textContent=t;
+  S('s_vsp',`VSP = ${fx(P.vsp,1)} V`);
+  S('s_vsrc',`Vk = ${fx(P.vsrc,3)} V`);
+  S('s_rin','Rin '+eng(P.rin));S('s_j3',P.useNet?'takılı':'açık');$('j3bar').style.display=P.useNet?'':'none';
+  S('s_rb','Rb '+eng(P.rb)+(P.useNet?'':' (J3 açık)'));
+  S('s_vin',`VIN = ${fx(r.vin,3)} V`);
+  // SET pini: doğrusal bölgede iç op-amp SET'i VIN'e eşitler; Rofs akımı aşınca SET, RSET/Rofs bölücüsünde kalır
+  const vset=r.setClamp&&P.useOfs&&P.rofs>0?r.vreg*P.rset/(P.rset+P.rofs):r.vinEff;
+  S('s_set',`SET = ${fx(vset,3)} V`);
+  S('s_rset','RSET '+eng(P.rset));
+  S('s_rofs','Rofs '+(P.useOfs?eng(P.rofs):'takılı değil'));
+  S('s_r1','R1 '+eng(P.r1));S('s_r2','R2 '+eng(P.r2));
+  S('s_vreg',`Vreg = ${fx(r.vreg,2)} V`);
+  S('s_regs',P.r1>0&&P.r2>0?`REGS = ${fx(r.vreg*P.r2/(P.r1+P.r2),2)} V`:`REGS = ${fx(r.vreg,2)} V`);
+  S('s_rl','RL '+eng(P.rlRaw/1000));
+  S('s_vds',`VDS ≈ ${fx(vds,2)} V`);
+  S('s_r3',P.useLim?`R3 ${P.r3} Ω`:'R3 yok');S('s_r5',`R5 ${P.r5} Ω`);
+  $('g_r3').style.opacity=P.useLim?1:.15;$('g_r5').style.opacity=P.r5>0?1:.15;
+  document.querySelectorAll('.q2el').forEach(e=>e.style.opacity=P.useLim?1:.12);
+  ['r3','vbe'].forEach(k=>$('row_'+k).classList.toggle('dim',!P.useLim));
+  $('limShow').innerHTML=P.useLim&&P.r3>0?`Sınır ≈ <b>${fx(ilimAt(P,25),1)} mA</b> (25 °C), <b>${fx(ilimAt(P,P.ta),1)} mA</b> (${P.ta} °C)`:'<span style="color:#dc2626">Harici akım sınırı yok</span>';
+  S('s_iout',`IOUT = ${fx(r.i,3)} mA`);
+  S('s_vl',P.useV?`VOUT = ${fx(r.vload,3)} V`:`VL = ${fx(r.vload,3)} V`);
+  document.querySelectorAll('.vgrp').forEach(e=>e.style.display=P.useV?'':'none');
+  if(P.useV){
+    S('s_rf',`R7 ${eng(P.rf)}`);S('s_cf',`C4 ${P.cf} nF`);
+    S('s_voutf',`VOUT_F = ${fx(r.vload*(P.rnext>0?P.rnext/(P.rf+P.rnext):1),3)} V`);
+    S('s_rn','okuyucu: '+(P.rnext>0?eng(P.rnext):'∞')+(P.readF?' @ VOUT_F':' @ VOUT'));
+  }
+  ['readAt','rnext','rf','cf'].forEach(k=>$('row_'+k).classList.toggle('dim',!P.useV));
+  $('vShow').innerHTML=P.useV?`Yük RL ∥ okuyucu = <b>${fx(P.reff,1)} Ω</b> · çıkış empedansı ${fx(P.zout,0)} Ω`+
+     (P.readF?` · fc = ${fx(1/(2*Math.PI*P.tau),0)} Hz · %0.1'e oturma ≈ ${fx(6.9*P.tau*1000,2)} ms`:'')+
+     (P.rlRaw>0&&1-P.reff/P.rlRaw>0.0005?`<br><span style="color:#b45309">Okuyucu yükü RL'yi %${fx((1-P.reff/P.rlRaw)*100,2)} düşürüyor.</span>`:''):'Kapalı: çıkış akım olarak kullanılır.';
+  const vu=P.useV;
+  $('l_cImin').textContent=vu?'Çıkış gerilimi min':'Çıkış min';$('l_cImax').textContent=vu?'Çıkış gerilimi max':'Çıkış max';
+  $('u_cImin').textContent=$('u_cImax').textContent=vu?'V':'mA';$('row_cIfs').style.display=vu?'':'none';
+  $('g_rb').style.opacity=P.useNet?1:.15;$('g_rin').style.opacity=1;
+  $('g_rofs').style.opacity=P.useOfs?1:.15;
+  const f=$('flow');f.setAttribute('opacity',r.i>0.05?0.9:0);f.style.animationDuration=(r.i>0.05?Math.max(0.15,2.4/(1+r.i/4)):1)+'s';
+  $('led').setAttribute('fill',r.compLim?'#dc2626':'#16a34a');
+  ['rin','rb'].forEach(k=>$('row_'+k).classList.toggle('dim',!P.useNet));
+  $('row_rofs').classList.toggle('dim',!P.useOfs);
+  if(is2)upd200(P,r,vds,pic,tj);
+  // KPI
+  const kp=is2?[
+   ['main','Çıkış akımı',fx(r.i,3)+' mA',`ideal istenen: ${fx(r.iideal,3)} mA`],
+   ['main',P.useV?'Çıkış gerilimi (VOUT)':'Yük gerilimi',fx(r.vout,3)+' V',P.useV?`VOUT = 3.75·VIN = ${fx(3.75*r.vinEff,3)} V`:`RL = ${eng(P.rl/1000)}`],
+   ['','INPUT / SET pini',fx(r.vinEff,3)+' V',`doğrusal sınır 5 V`+(P.useNet?` · VREF ${fx(P.vref,2)} V`:'')],
+   ['','Mod',P.useV?'Gerilim (×3.75)':'Akım (10·VIN/RSET)',P.od?'çıkış etkin':'OD yüksek: çıkış kapalı'],
+   [P.ext?'':'','Harici transistör gücü',P.ext?fx(pfet,0)+' mW':'yok (dahili PMOS)',P.ext?`VDS ≈ ${fx(vds,1)} V`:'IS–VG kısa'],
+   [r.limLim?'main':'','Akım sınırı (ILIM)','≈ 40 mA','30 / 40 / 45 mA (min/tip/maks)'],
+   ['','Çip sıcaklığı (Tj)',fx(tj,0)+' °C',`çip gücü ${fx(pic,0)} mW`],
+   ['','Uyum (compliance)',fx(r.icomp,1)+' mA',`maks. akım @ RL`]
+  ]:[
+   ['main','Çıkış akımı',fx(r.i,3)+' mA',`ideal istenen: ${fx(r.iideal,3)} mA`],
+   ['main',P.useV?(P.readF?'Çıkış (VOUT_F)':'Çıkış (VOUT)'):'Yük gerilimi',fx(r.vout,3)+' V',P.useV?`RL ${eng(P.rlRaw/1000)} · Zçıkış ${fx(P.zout,0)} Ω`:`RL = ${eng(P.rl/1000)}`],
+   ['','VIN pini',fx(r.vinEff,3)+' V',`SET = ${fx(vset,3)} V · doğrusal sınır: ${fx(Math.max(r.vmax,0),2)} V`],
+   ['','Regülatör (Vreg)',fx(r.vreg,2)+' V',`yük akımı ${fx(ireg,2)} mA`],
+   ['','MOSFET gücü',fx(pfet,0)+' mW',`VDS ≈ ${fx(vds,1)} V`],
+   [r.limLim?'main':'','Akım sınırı (Q2)',P.useLim?fx(r.ilim,1)+' mA':'yok',P.useLim?`R3+R5 düşümü ${fx(r.i*r.rs/1000,2)} V`:'yük bağlanırken tepe akım riski'],
+   ['','Çip sıcaklığı (Tj)',fx(tj,0)+' °C',`çip gücü ${fx(pic,0)} mW`],
+   ['','Uyum (compliance)',fx(r.icomp,1)+' mA',`maks. akım @ RL`]
+  ];
+  $('sticky').innerHTML=`<div><span>Vk</span> <b>${fx(P.vsrc,3)} V</b></div><div><span>VIN pini</span> <b>${fx(r.vinEff,3)} V</b></div><div><span>IOUT</span> <b>${fx(r.i,3)} mA</b></div><div><span>${P.useV?(P.readF?'VOUT_F':'VOUT'):'Yük gerilimi'}</span> <b>${fx(r.vout,3)} V</b></div>`+(r.compLim?'<div class="w"><b class="w">Uyum sınırı aşıldı!</b></div>':'')+(r.clipped?'<div class="w"><b class="w">VIN kırpıldı</b></div>':'')+(r.limLim?`<div class="w"><b class="w">${is2?'ILIM akım sınırında':'Q2 akım sınırında'}</b></div>`:'')+(is2&&!P.od?'<div class="w"><b class="w">OD: çıkış kapalı</b></div>':'');
+  $('kpis').innerHTML=kp.map(k=>`<div class="kpi ${k[0]}"><small>${k[1]}</small><b>${k[2]}</b><small>${k[3]}</small></div>`).join('');
+  // Uyarılar
+  const m=[];
+  const add=(c,t)=>m.push(`<li class="${c}">${t}</li>`);
+  if(is2){
+    if(P.vsp>65)add('bad','VSP mutlak maksimum 65 V değerini aşıyor.');
+    else if(P.vsp>60||P.vsp<8)add('warn','VSP önerilen çalışma aralığının (8–60 V) dışında; 7.4 V altında çıkış kapanır.');
+    if(!P.od)add('warn','OD pini yüksek: çıkış devre dışı (yüksek empedans). OD\'yi GND\'ye bağla (EVM: JP2 takılı).');
+    if(r.compLim)add('bad',`Uyum gerilimi aşıldı: akım ${fx(r.icomp,2)} mA ile sınırlı (EF = düşük). RL'yi küçült veya VSP'yi artır; gereken en az VSP ≈ ${fx(r.iideal*P.rl/1000+P.head,1)} V.`);
+    if(r.limLim)add('warn',`Dahili akım sınırı (≈ 40 mA) devrede: akım ${fx(r.ilim,0)} mA ile sınırlandı ve EF düşer.`);
+    if(r.clipped)add('bad',`INPUT/SET pini doğrusal aralık dışında (${fx(r.vin,2)} V; geçerli 0–5 V). Çıkış kırpılıyor.`);
+    if(!P.useV&&r.iideal>25)add('warn','Akım 25 mA üstünde: doğrusal aralık (0.01–25 mA) dışında.');
+    if(P.useV&&r.iideal*P.rl/1000*0+3.75*r.vinEff>P.vsp-P.head)add('warn',`İstenen VOUT = ${fx(3.75*r.vinEff,2)} V, VSP − ${P.head} V = ${fx(P.vsp-P.head,2)} V üstünde.`);
+    if(P.useNet&&(P.vref<0||P.vref>5))add('warn','VREF 0–5 V dışında; INPUT pini bu aralıkta çalışır.');
+    if(P.useNet&&P.rb>0&&P.rin>0&&P.rsrc>0)add('warn',`Kaynak iç direnci (${P.rsrc} Ω) bölücü oranını az da olsa değiştirir.`);
+    if(P.useV&&P.rl<200)add('warn','Gerilim modunda RL küçük: yük akımı sınırlı (ILIM ≈ 40 mA) ve çip ısınır.');
+    if(P.ext&&pfet>P.fetmax)add('bad',`Harici transistör gücü ${fx(pfet,0)} mW, girilen sınır ${fx(P.fetmax,0)} mW'ı aşıyor.`);
+    if(tj>125)add('bad',`Çip sıcaklığı ${fx(tj,0)} °C (EF uyarısı 150 °C, kapanma 160 °C). Harici transistör (Q1) kullan veya VSP'yi düşür.`);
+    else if(tj>105)add('warn',`Çip sıcaklığı ${fx(tj,0)} °C; Q1 ile çip gücünü düşürmeyi düşün.`);
+    if(!m.length)add('ok','Tüm kontroller geçti: akım uyum aralığında, giriş doğrusal bölgede.');
+    $('msgs').innerHTML=m.join('');
+    drawChart();drawTable();drawBudget();drawSupply();drawBOM();drawCheck();return;
+  }
+  if(P.vsp>44)add('bad','VSP mutlak maksimum 44 V değerini aşıyor.');
+  else if(P.vsp>40||P.vsp<8)add('warn','VSP önerilen çalışma aralığının (8–40 V) dışında.');
+  if(r.compLim)add('bad',`Uyum gerilimi aşıldı: akım ${fx(r.icomp,2)} mA ile sınırlı (EF = düşük). RL'yi küçült veya VSP'yi artır; gereken en az VSP ≈ ${fx(r.iideal*(P.rl+r.rs)/1000+P.head,1)} V.`);
+  if(r.limLim)add('warn',`Q2 akım sınırlayıcı devrede: akım ${fx(r.ilim,2)} mA ile sınırlandı (Ta = ${P.ta} °C). Normal çalışmada Q2 iletmemeli; bu ancak aşırı girişte veya arızada olur.`);
+  if(!P.useLim)add('warn','Harici akım sınırı yok: yük kopup yeniden bağlandığında gate dolu kalan MOSFET birkaç µs sınırsız akım geçirir ve XTR111 bozulabilir (veri sayfası §6.3.3).');
+  else if(r.ilim<1.1*Math.max(r.iideal,num('cImax')))add('warn',`Akım sınırı (${fx(r.ilim,1)} mA) tam skalaya çok yakın; sıcakta sınır düşer ve doğru akım kırpılabilir. R3'ü küçült.`);
+  if(r.clipped)add('warn',`VIN pini kırpılıyor (${fx(r.vin,2)} V > ${fx(Math.max(r.vmax,0),2)} V = min(12 V, VSP−2.3 V)). XTR111 bu durumu hata bayrağıyla bildirmez.`);
+  if(P.useOfs&&!(P.rofs>0))add('bad','Rofs = 0 Ω: SET pini doğrudan Vreg\'e bağlanır, bu geçersiz bir bağlantı. Rofs kullanmayacaksan kutusunu kaldır (takılı değil).');
+  if(r.setClamp)add('warn','Rofs kaydırması nedeniyle akım 0 mA\'e kırpılıyor (giriş sıfır seviyesinin altında).');
+  if(r.iideal>41)add('bad','İstenen akım 41 mA akım sınırının üstünde.');
+  else if(r.iideal>32)add('bad','Akım 32 mA üstünde: belirtilen performans dışında.');
+  else if(r.iideal>25)add('warn','Akım 25 mA üstünde: yalnızca düşürülmüş (derated) performans.');
+  if(r.vin>0&&P.useOfs&&r.vinEff>12)add('warn','SET pin gerilimi 12 V\'u aşmamalı.');
+  if(ireg>5)add('bad',`Regülatör yükü ${fx(ireg,2)} mA > 5 mA. R1+R2 / Rb değerlerini büyüt.`);
+  if(P.useNet&&P.rb>0&&P.rin>0&&P.rsrc>0)add('warn',`Kaynak iç direnci (${P.rsrc} Ω) bölücü oranını az da olsa değiştirir.`);
+  if(pfet>P.fetmax)add('bad',`MOSFET gücü ${fx(pfet,0)} mW, girilen sınır ${fx(P.fetmax,0)} mW'ı aşıyor.`);
+  if(tj>125)add('bad',`Çip sıcaklığı ${fx(tj,0)} °C (maks. 150 °C sınırına yakın).`);
+  if(P.r1>0&&P.r2>0&&3*(P.r1+P.r2)/P.r2>P.vsp-1)add('warn','İstenen Vreg, VSP\'ye çok yakın veya üstünde; regülatör VSP\'yi izler.');
+  if(!m.length)add('ok','Tüm kontroller geçti: akım uyum aralığında, giriş doğrusal bölgede.');
+  $('msgs').innerHTML=m.join('');
+  drawChart();drawTable();drawBudget();drawSupply();drawBOM();drawCheck();
+}
+
+/* ---------------- Grafik ---------------- */
+function niceStep(range,n){const s=range/n,p=10**Math.floor(Math.log10(s)),f=s/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function drawChart(){
+  const cv=$('chart'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const {P}=state,dm=modelD(P),metric=$('metric').value;
+  const x0=num('xmin'),x1=Math.max(num('xmax'),x0+0.01);
+  const N=80,pts=[],bnd=[];let ymax=1;
+  const sc=metric==='i'?1:P.rl/1000*(P.kf||1);
+  for(let k=0;k<=N;k++){
+    const vs=x0+(x1-x0)*k/N,r=core(vs,P,dm);pts.push([vs,r.i*sc]);
+    if(chk('band')){const b=worstBand(vs,P);bnd.push([vs,b[0]*sc,b[1]*sc]);ymax=Math.max(ymax,b[1]*sc)}
+    ymax=Math.max(ymax,r.i*sc);
+  }
+  if(metric==='i')ymax=Math.max(ymax,22);
+  const ys=niceStep(ymax*1.08,6),Y1=Math.ceil(ymax*1.05/ys)*ys;
+  const L=52,R=14,T=10,B=34,pw=w-L-R,ph=h-T-B;
+  const X=v=>L+(v-x0)/(x1-x0)*pw,Y=v=>T+ph-(v/Y1)*ph;
+  c.font='12px Segoe UI';c.lineWidth=1;
+  c.strokeStyle='#e5e8ef';c.fillStyle='#667085';c.textAlign='right';
+  for(let y=0;y<=Y1+1e-9;y+=ys){c.beginPath();c.moveTo(L,Y(y));c.lineTo(w-R,Y(y));c.stroke();c.fillText((+y.toPrecision(4)).toString(),L-6,Y(y)+4)}
+  const xs=niceStep(x1-x0,8);c.textAlign='center';
+  for(let x=Math.ceil(x0/xs)*xs;x<=x1+1e-9;x+=xs){c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),T+ph);c.stroke();c.fillText((+x.toPrecision(4)).toString(),X(x),h-16)}
+  c.fillStyle='#1d2433';c.fillText('Kaynak gerilimi Vk (V)',L+pw/2,h-2);
+  c.save();c.translate(12,T+ph/2);c.rotate(-Math.PI/2);c.fillText(metric==='i'?'Çıkış akımı (mA)':(P.useV?'Çıkış gerilimi (V)':'Yük gerilimi (V)'),0,0);c.restore();
+  if(metric==='i'){ // 4 ve 20 mA referansı
+    c.setLineDash([4,4]);c.strokeStyle='#b8c0d0';
+    for(const v of [4,20]){c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-R,Y(v));c.stroke()}
+    const il=ilimAt(P,P.ta);
+    if(il<=Y1){c.strokeStyle='#dc2626';c.beginPath();c.moveTo(L,Y(il));c.lineTo(w-R,Y(il));c.stroke();c.fillStyle='#dc2626';c.textAlign='left';c.fillText(`${P.dev==='200'?'ILIM':'Q2 sınırı'} ${fx(il,1)} mA`,L+6,Y(il)-4)}
+    c.setLineDash([]);
+  }
+  if(bnd.length){
+    c.fillStyle='rgba(37,99,235,.16)';c.beginPath();
+    bnd.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[2])):c.moveTo(X(p[0]),Y(p[2])));
+    for(let i=bnd.length-1;i>=0;i--)c.lineTo(X(bnd[i][0]),Y(bnd[i][1]));
+    c.closePath();c.fill();
+  }
+  c.strokeStyle='#2563eb';c.lineWidth=2.4;c.beginPath();
+  pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();
+  // çalışma noktası
+  const r=state.r,vv=metric==='i'?r.i:r.vout;
+  if(P.vsrc>=x0&&P.vsrc<=x1){
+    c.setLineDash([3,3]);c.strokeStyle='#dc2626';c.lineWidth=1;c.beginPath();c.moveTo(X(P.vsrc),T);c.lineTo(X(P.vsrc),T+ph);c.stroke();c.setLineDash([]);
+    c.fillStyle='#dc2626';c.beginPath();c.arc(X(P.vsrc),Y(vv),5,0,7);c.fill();
+    c.textAlign=X(P.vsrc)>w-120?'right':'left';c.fillStyle='#dc2626';
+    c.fillText(`${fx(vv,metric==='i'?2:3)} ${metric==='i'?'mA':'V'}`,X(P.vsrc)+(X(P.vsrc)>w-120?-9:9),Math.max(Y(vv)-8,T+12));
+  }
+  cv._map={L,pw,x0,x1};
+}
+(function(){ // grafikten giriş seçimi
+  const cv=$('chart');let down=false;
+  const set=e=>{const m=cv._map;if(!m)return;const rc=cv.getBoundingClientRect();
+    let v=m.x0+(e.clientX-rc.left-m.L)/m.pw*(m.x1-m.x0);v=Math.min(Math.max(v,m.x0),m.x1);
+    $('vsrc').value=v.toFixed(3);$('vsrc_s').value=v;update()};
+  cv.addEventListener('mousedown',e=>{down=true;set(e)});
+  window.addEventListener('mouseup',()=>down=false);
+  cv.addEventListener('mousemove',e=>{if(down)set(e)});
+})();
+
+/* ---------------- Tablo ---------------- */
+function drawTable(){
+  const {P}=state,dm=modelD(P);
+  const a=pf($('cVmin').value),b=pf($('cVmax').value);
+  const rows=[0,.25,.5,.75,1].map(f=>{
+    const vs=a+(b-a)*f,r=core(vs,P,dm),bd=worstBand(vs,P);
+    return `<tr><td>${fx(vs,3)} V</td><td>${fx(r.vin,3)} V</td><td>${fx(r.i,3)} mA</td><td>${fx(r.vout,3)} V</td><td>${fx(bd[0],3)} … ${fx(bd[1],3)} mA</td></tr>`;
+  }).join('');
+  $('tbl').innerHTML=`<tr><th>Kaynak Vk</th><th>VIN pini</th><th>IOUT</th><th>${P.useV?'Çıkış gerilimi':'Yük gerilimi'}</th><th>En kötü durum IOUT</th></tr>`+rows;
+}
+
+/* ---------------- Tasarım analizi ---------------- */
+function tg(){
+  const P=readP();
+  if(P.useV){const k=P.rl/1000*P.kf;return {Vmin:num('cVmin'),Vmax:num('cVmax'),Imin:num('cImin')/k,Imax:num('cImax')/k}}
+  return {Vmin:num('cVmin'),Vmax:num('cVmax'),Imin:num('cImin'),Imax:num('cImax')};
+}
+const mkd=o=>Object.assign({k:[1,1,1,1,1,1],vos:0,span:0,ios:0,vr:1},o);
+function endsDelta(P,d){
+  const t=tg();let m=0;
+  for(const v of [t.Vmin,t.Vmax])m=Math.max(m,Math.abs(core(v,P,d).iideal-core(v,P,NOM).iideal));
+  return m;
+}
+const RNAMES=['R1','R2','RSET','Rofs','Rin','Rb'];
+function usedR(P){if(P.dev==='200'){const u=P.useV?[]:[2];if(P.useNet)u.push(4,5);return u}const u=[2];if(P.useNet)u.push(4,5);if(P.useOfs)u.push(3);if(P.useNet||P.useOfs)u.push(0,1);return u}
+function pclass(mW){
+  const need=2*mW;
+  for(const [w,n] of [[63,'1/16 W (0402)'],[100,'1/10 W (0603)'],[125,'1/8 W (0805)'],[250,'1/4 W (1206)'],[500,'1/2 W (2010)'],[1000,'1 W (2512)']])if(need<=w)return n;
+  return '> 1 W';
+}
+function fsPoint(P){ // tam skala noktası
+  const t=tg(),r=core(t.Vmax,P,NOM);
+  const ireg=iregOf(P,r);
+  return {t,r,ifs:Math.max(r.iideal,0),ireg};
+}
+
+function drawBudget(){
+  const {P}=state,t=tg(),span=t.Imax-t.Imin>0?t.Imax-t.Imin:20;
+  const rows=[];const add=(g,n,ma)=>{if(ma>1e-7)rows.push([g,n,ma])};
+  const n0=core(t.Vmin,P,NOM).iideal,n1=core(t.Vmax,P,NOM).iideal;
+  add('Sabit','Nominal sapma (E96 yuvarlama)',Math.max(Math.abs(n0-t.Imin),Math.abs(n1-t.Imax)));
+  for(const i of usedR(P)){const k=[1,1,1,1,1,1];k[i]=1+P.tol;add('Başlangıç',`${RNAMES[i]} toleransı (±${fx(P.tol*100,2)} %)`,endsDelta(P,mkd({k})))}
+  if(P.useV){
+    add('Başlangıç',`RL toleransı (±${fx(P.tol*100,2)} %)`,t.Imax*P.tol*P.reff/P.rlRaw);
+    if(P.readF&&P.rnext>0)add('Başlangıç','R7 / okuyucu bölücüsü',t.Imax*P.tol*P.rf/(P.rf+P.rnext));
+  }
+  const is2=P.dev==='200';
+  if(is2){
+    if(P.useNet)add('Başlangıç','Harici VREF toleransı (±%0.1 varsayım)',endsDelta(P,mkd({vr:1.001})));
+    add('Başlangıç','Giriş ofset gerilimi (maks. 800 µV)',endsDelta(P,mkd({vos:0.8e-3})));
+    add('Başlangıç',P.useV?'Kazanç hatası (maks. %0.04)':'Span hatası (maks. %0.065)',endsDelta(P,mkd({span:P.useV?0.0004:0.00065})));
+    if(!P.useV)add('Başlangıç','Ofset akımı (maks. 10 µA)',0.01);
+    add('Başlangıç','Doğrusalsızlık (maks. %0.003 span)',0.00003*span);
+  }else{
+  add('Başlangıç','XTR111 3 V referansı (±%5) → Vreg',endsDelta(P,mkd({vr:1.05})));
+  add('Başlangıç','Giriş ofset gerilimi (maks. 1.5 mV)',endsDelta(P,mkd({vos:1.5e-3})));
+  add('Başlangıç','Span hatası (maks. %0.1)',endsDelta(P,mkd({span:0.001})));
+  add('Başlangıç','Ofset akımı (maks. %0.02 span)',0.0002*span);
+  add('Başlangıç','Doğrusalsızlık (maks. %0.02 span)',0.0002*span);
+  }
+  const dT=Math.max(Math.abs(P.ta-25),Math.abs(P.tmin-25));
+  if(dT>0){
+    let s=0;for(const i of usedR(P)){const k=[1,1,1,1,1,1];k[i]=1+P.tc*1e-6*dT;s+=endsDelta(P,mkd({k}))}
+    add('Sıcaklık',`Direnç sıcaklık katsayısı (${P.tc} ppm/°C, ΔT=${dT} °C)`,s);
+    if(P.useV)add('Sıcaklık',`RL sıcaklık katsayısı (${P.tc} ppm/°C)`,t.Imax*P.tc*1e-6*dT*P.reff/P.rlRaw);
+    if(is2){
+      add('Sıcaklık','Ofset sürüklenmesi (3 µV/°C)',endsDelta(P,mkd({vos:3e-6*dT})));
+      add('Sıcaklık',P.useV?'Kazanç sürüklenmesi (0.5 ppm/°C)':'Span sürüklenmesi (2 ppm/°C)',endsDelta(P,mkd({span:(P.useV?0.5e-6:2e-6)*dT})));
+      if(!P.useV)add('Sıcaklık','Çıkış akımı sürüklenmesi (60 nA/°C)',6e-5*dT);
+    }else{
+    add('Sıcaklık','Referans sürüklenmesi (30 ppm/°C)',endsDelta(P,mkd({vr:1+30e-6*dT})));
+    add('Sıcaklık','Ofset sürüklenmesi (1.5 µV/°C)',endsDelta(P,mkd({vos:1.5e-6*dT})));
+    add('Sıcaklık','Span sürüklenmesi (5 ppm/°C)',endsDelta(P,mkd({span:5e-6*dT})));
+    add('Sıcaklık','Ofset akımı sürüklenmesi (%0.001/°C)',1e-5*dT*span);
+    }
+  }
+  const mx=Math.max(...rows.map(r=>r[2]),1e-9);
+  const worst=rows.reduce((a,r)=>a+r[2],0),rss=Math.sqrt(rows.reduce((a,r)=>a+r[2]*r[2],0));
+  const pc=ma=>fx(ma/span*100,3)+' %';
+  $('budget').innerHTML='<tr><th>Hata kaynağı</th><th>Grup</th><th>mA</th><th>% span</th><th></th></tr>'+
+    rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${fx(r[2],4)}</td><td>${pc(r[2])}</td><td><div class="bar"><div style="width:${r[2]/mx*100}%"></div></div></td></tr>`).join('')+
+    `<tr class="tot"><td>Toplam – en kötü durum</td><td></td><td>${fx(worst,4)}</td><td>${pc(worst)}</td><td></td></tr>`+
+    `<tr class="tot"><td>Toplam – RSS</td><td></td><td>${fx(rss,4)}</td><td>${pc(rss)}</td><td></td></tr>`;
+  const top=rows.reduce((a,r)=>r[2]>a[2]?r:a,rows[0]);
+  let tip='';
+  if(top){
+    if(top[1].includes('referans'))tip='En büyük katkı XTR111\'in iç 3 V referansından (±%5). Ofset bölücüsünü (Rb/Rofs) REF5050, REF3030 gibi hassas bir referansa bağla ya da yazılımda iki noktalı kalibrasyon yap.';
+    else if(top[1].includes('Nominal'))tip='En büyük katkı E96 yuvarlamasından. RSET\'e seri küçük bir direnç ekle, E192 değer kullan ya da yazılımda kalibre et.';
+    else if(top[1].includes('toleransı'))tip='En büyük katkı direnç toleransından. Daha sıkı tolerans (%0.05) veya oran eşleşmeli direnç ağı kullan.';
+    else if(top[1].includes('sıcaklık katsayısı'))tip='En büyük katkı direnç sıcaklık katsayısından. 10 ppm/°C veya daha iyi ince film direnç kullan.';
+    else if(top[1].includes('ofset gerilimi'))tip='Giriş span\'ı küçük olduğu için ofset gerilimi baskın. Daha büyük giriş aralığı kullan veya sıfır noktasında kalibre et.';
+  }
+  $('budgetNote').innerHTML=`Kalibrasyonsuz beklenen doğruluk: ±${pc(rss)} (RSS), garanti üst sınır ±${pc(worst)}. `+tip;
+}
+
+function drawSupply(){
+  const {P}=state,{t,r,ifs}=fsPoint(P);
+  if(P.dev==='200'){
+    const list=[12,18,24,30,36,48,60];if(!list.includes(P.vsp))list.push(P.vsp);list.sort((a,b)=>a-b);
+    const rows=list.map(v=>{
+      const rlmax=Math.max(Math.max(v-P.head,0)/Math.max(ifs,1e-6)*1000,0),okRL=P.rl<=rlmax;
+      const pn=pd200(P,v,ifs,P.rl,P.ext),tn=P.ta+P.theta*pn/1000;
+      const ps=pd200(P,v,40,0,P.ext),ts=P.ta+P.theta*ps/1000;
+      return `<tr${v===P.vsp?' style="background:#eef4ff;font-weight:600"':''}><td>${fx(v,1)} V${v===P.vsp?' (seçili)':''}</td><td>${fx(rlmax,0)} Ω</td>`+
+       `<td class="${okRL?'okc':'badc'}">${okRL?'yeterli':'yetersiz'}</td><td class="${tn<=125?'okc':'warnc'}">${fx(pn,0)} mW · Tj ${fx(tn,0)} °C</td><td class="${ts<=150?'okc':'warnc'}">${fx(ps,0)} mW · Tj ${fx(ts,0)} °C</td></tr>`;
+    }).join('');
+    $('supply').innerHTML=`<tr><th>VSP</th><th>Maks. RL @ ${fx(ifs,2)} mA</th><th>RL = ${fx(P.rl,0)} Ω</th><th>Çip gücü (normal)</th><th>Kısa devre (ILIM ≈ 40 mA)</th></tr>`+rows;
+    $('supplyNote').innerHTML=`Mevcut RL için gereken en düşük VSP: <b>${fx(ifs*P.rl/1000+P.head,2)} V</b> (uyum payı ${fx(P.head,1)} V dahil; veri sayfası ≥ 2.5 V önerir, ters bağlantı koruma diyodunun düşümünü de ekle). `+
+      (P.ext?'Harici transistör (Q1) kullanılıyor: yük akımının büyük kısmının gücü Q1\'de harcanır.':'Dahili PMOS kullanılıyor; yüksek VSP ve yüksek sıcaklıkta Tj sınırını aşıyorsa harici PNP/PMOS (Q1) ekle.');
+    return;
+  }
+  const list=[12,15,18,24,30,36,40];if(!list.includes(P.vsp))list.push(P.vsp);list.sort((a,b)=>a-b);
+  const rows=list.map(v=>{
+    const rs=seriesR(P),rlmax=Math.max(Math.max(v-P.head,0)/Math.max(ifs,1e-6)*1000-rs,0),okRL=P.rl<=rlmax;
+    const vlim=Math.min(12,v-2.3),okV=r.vin<=vlim;
+    const pf=Math.max(v-1.4-ifs*rs/1000,0)*ifs,okP=pf<=P.fetmax;
+    const il=ilimAt(P,P.ta),po=isFinite(il)?Math.max(v-1.4-il*rs/1000,0)*il:NaN;
+    return `<tr${v===P.vsp?' style="background:#eef4ff;font-weight:600"':''}><td>${fx(v,1)} V${v===P.vsp?' (seçili)':''}</td><td>${fx(rlmax,0)} Ω</td>`+
+      `<td class="${okRL?'okc':'badc'}">${okRL?'yeterli':'yetersiz'}</td><td class="${okV?'okc':'badc'}">${okV?'doğrusal':'kırpılır'} (≤${fx(vlim,1)} V)</td>`+
+      `<td class="${okP?'okc':'warnc'}">${fx(pf,0)} mW</td><td class="${po<=P.fetmax?'okc':'warnc'}">${isFinite(po)?fx(po,0)+' mW':'sınırsız'}</td></tr>`;
+  }).join('');
+  $('supply').innerHTML=`<tr><th>VSP</th><th>Maks. RL @ ${fx(ifs,2)} mA</th><th>RL = ${fx(P.rl,0)} Ω</th><th>VIN (${fx(r.vin,2)} V)</th><th>Kısa devre FET gücü</th><th>Aşırı giriş + kısa devre (Q2 sınırında)</th></tr>`+rows;
+  const cable=2*100*0.0175/0.5;
+  $('supplyNote').innerHTML=`Mevcut RL için gereken en düşük VSP: <b>${fx(ifs*(P.rl+seriesR(P))/1000+P.head,2)} V</b> (R3+R5 = ${seriesR(P)} Ω dahil). Maks. RL sütunundan R3+R5 düşülmüştür. `+
+   `Kablo direncini RL'ye eklemeyi unutma: 100 m, 0.5 mm² bakır gidiş-dönüş ≈ ${fx(cable,1)} Ω. Alıcı tarafta 250 Ω şönt + koruma elemanları da yük sayılır.`;
+}
+
+function drawBOM200(){
+  const {P}=state,{r,ifs,ireg}=fsPoint(P),vin=r.vinEff,t=tg();
+  const pic=pd200(P,P.vsp,ifs,P.rl,P.ext),tj=P.ta+P.theta*pic/1000;
+  const L=[];const add=(ref,val,fn,note)=>L.push(`<tr><td><b>${ref}</b></td><td>${val}</td><td>${fn}</td><td>${note}</td></tr>`);
+  add('U1','XTR200 (WSON-10, DQC)','Gerilim → akım / gerilim çevirici',`Çip gücü ≈ ${fx(pic,0)} mW, Tj ≈ ${fx(tj,0)} °C (Ta=${P.ta} °C, RθJA ${P.theta} °C/W)`);
+  if(!P.useV)add('RSET',eng(P.rset),'Transkondüktans (SET → GND)',`%0.1, düşük sürüklenmeli ince film · ${fx(vin*vin/P.rset,2)} mW → ${pclass(vin*vin/P.rset)}`);
+  else add('RSET','— (etkisiz)','Gerilim modunda kazanç sabit (3.75)','İç 110 k / 40 k ince film bölücü kullanılır');
+  if(P.useNet){let pin=0,pb=0;for(const vs of [t.Vmin,t.Vmax]){const q=core(vs,P,NOM);pin=Math.max(pin,(vs-q.vin)**2/Math.max(P.rin,1e-6));pb=Math.max(pb,(q.vreg-q.vin)**2/Math.max(P.rb,1e-6))}
+    add('Rin',eng(P.rin),'Kaynak → INPUT (ofset bölücü)',`%0.1 · ${fx(pin,2)} mW → ${pclass(pin)}`);
+    add('Rb',eng(P.rb),'INPUT → VREF (ofset bölücü)',`%0.1, Rin ile aynı tip · ${fx(pb,2)} mW → ${pclass(pb)}`);
+    add('VREF',`${fx(P.vref,3)} V hassas referans (ör. REF3033 / REF5050)`,'Ofset bölücü kaynağı',`Referans hatası doğrudan 4 mA noktasına yansır · akım ${fx(ireg,2)} mA`);}
+  add('Cvsp','100 nF – 1 µF X7R (≥ 100 V), VSP–GND','Besleme dekuplajı','Çipe yakın yerleştir (veri sayfası §7.4)');
+  add('D_VSP','Seri ters bağlantı koruma diyodu','VSP ters bağlantı koruması','Düşümünü uyum payına ekle (≈ 0.3–0.7 V)');
+  if(P.ext)add('Q1',`PNP/PMOS, |VCE| ≥ ${[100,200,400].find(x=>x>=1.5*P.vsp)||600} V (EVM: FZT958, 400 V SOT-223)`,'Harici çıkış transistörü (OUT=C/D, IS=E/S, VG=B/G)',`Dış güç ≈ ${fx(Math.max(P.vsp-ifs*P.rl/1000,0)*ifs,0)} mW · EVM'de R6 sökülür`);
+  else add('IS–VG','Kısa devre (0 Ω / lehim köprüsü)','Dahili PMOS kullanımı','IS ve VG pinleri birbirine bağlanmalı; yerleşimde cihaza çok yakın');
+  add('D1 / R4 / C5','TVS (EVM: SMAJ33A) + RC snubber (EVM: 3.32 k, 3600 pF)','Çıkış koruması (EVM\'de DNP)','Saha kablosundaki darbeye karşı; değerler uygulamaya göre seçilmeli');
+  add('R_EF','100 kΩ (EVM) → 3.3 V','Hata bayrağı (açık-uçlu, düşük aktif)','İç pull-up yalnızca ≈ 4 µA; MCU lojik seviyesine çek');
+  add('MODE / OD',P.useV?'MODE → GND (gerilim modu)':'MODE açık (akım modu)',P.od?'OD → GND (çıkış etkin)':'OD açık: çıkış kapalı','Her iki pinde iç 4 µA pull-up var: MODE açıksa akım modu, OD açıksa çıkış devre dışı');
+  add('RL',eng(P.rlRaw/1000),P.useV?'Gerilim modu yükü':'Yük / alıcı şöntü',`${fx(ifs*ifs*P.rlRaw/1000,1)} mW → ${pclass(ifs*ifs*P.rlRaw/1000)}`);
+  $('bom').innerHTML='<tr><th>Ref</th><th>Değer</th><th>Görev</th><th>Not / güç</th></tr>'+L.join('');
+  $('bom').querySelectorAll('td,th').forEach(td=>td.style.textAlign='left');
+}
+function drawBOM(){
+  if(state.P.dev==='200')return drawBOM200();
+  const {P}=state,{r,ifs,ireg}=fsPoint(P),vin=r.vinEff,vreg=r.vreg,t=tg();
+  const pic=1.4*ifs+P.vsp*0.5+Math.max(P.vsp-vreg,0)*ireg,tj=P.ta+P.theta*pic/1000;
+  const rs=seriesR(P),pshort=Math.max(P.vsp-1.4-ifs*rs/1000,0)*ifs,pnorm=Math.max(P.vsp-1.4-ifs*(P.rl+rs)/1000,0)*ifs;
+  const il25=ilimAt(P,25),ilT=ilimAt(P,P.ta);
+  const vds=[30,60,100].find(x=>x>=1.5*P.vsp)||150;
+  const fets=[['BSP170P (Infineon)',60,'SOT-223'],['NTF2955 (onsemi)',60,'SOT-223'],['TP2510 (Microchip)',100,'TO-243AA']].filter(f=>f[1]>=vds);
+  const L=[];
+  const add=(ref,val,fn,note)=>L.push(`<tr><td><b>${ref}</b></td><td>${val}</td><td>${fn}</td><td>${note}</td></tr>`);
+  add('U1','XTR111 (HVSSOP-10 / VSON-10)','Gerilim → akım çevirici',`Çip gücü ≈ ${fx(pic,0)} mW, Tj ≈ ${fx(tj,0)} °C (Ta=${P.ta} °C)`);
+  add('Q3',`P‑kanal MOSFET, |VDS| ≥ ${vds} V`,'Çıkış kaskodu (QEXT)',`Normal: ${fx(pnorm,0)} mW, kısa devre: ${fx(pshort,0)} mW. `+(fets.length?'Örnek: '+fets.map(f=>`${f[0]} −${f[1]} V ${f[2]}`).join(', '):'Daha yüksek VDS sınıfı gerekli'));
+  add('RSET',eng(P.rset),'Transkondüktans',`%0.1, ≤25 ppm/°C ince film · ${fx(vin*vin/P.rset,1)} mW → ${pclass(vin*vin/P.rset)}`);
+  if(P.useNet){
+    let pin=0,pb=0;
+    for(const vs of [t.Vmin,t.Vmax]){const q=core(vs,P,NOM);pin=Math.max(pin,(vs-q.vin)**2/Math.max(P.rin,1e-6));pb=Math.max(pb,(q.vreg-q.vin)**2/Math.max(P.rb,1e-6))}
+    add('Rin',eng(P.rin),'Kaynak → VIN (ofset bölücü)',`%0.1, Rb ile aynı seri · ${fx(pin,2)} mW → ${pclass(pin)}`);
+    add('Rb',eng(P.rb),'VIN → Vreg (ofset bölücü)',`%0.1, oran takibi için Rin ile aynı tip · ${fx(pb,2)} mW → ${pclass(pb)}`);
+  }
+  if(P.useOfs){const po=(vreg-vin)**2/Math.max(P.rofs,1e-6);add('Rofs',eng(P.rofs),'SET → Vreg (sıfır kaydırma)',`%0.1 · ${fx(po,2)} mW → ${pclass(po)}`)}
+  if(P.r1>0&&P.r2>0)add('R1 / R2',`${eng(P.r1)} / ${eng(P.r2)}`,`Vreg = ${fx(vreg,2)} V ayarı`,`%1 yeterli (ofset için kullanılıyorsa %0.1) · regülatör yükü ${fx(ireg,2)} mA / 5 mA`);
+  add('C1',(P.useNet||P.useOfs||P.r1>0)?'470 nF X7R':'2.2 nF','REGF kararlılık',(P.useNet||P.useOfs||P.r1>0)?'Veri sayfası: ≥ 470 nF':'Regülatör kullanılmıyorsa REGF–REGS kısa + 2.2 nF');
+  add('C2','100 nF X7R (≥50 V) + 5 Ω seri (ops.)','VSP dekuplajı','24 V hattındaki gürültüyü ayırır');
+  if(P.useLim){const pr=ifs*ifs*P.r3/1000,pl=il25*il25*P.r3/1000;
+    add('R3 / Q2',`${P.r3} Ω / PNP (MMBT5087, MMBT2907A)`,'Harici akım sınırı (gate kontrollü)',`Sınır ≈ ${fx(il25,1)} mA (25 °C), ${fx(ilT,1)} mA (${P.ta} °C). R3: ${fx(pr,1)} mW, sınırda ${fx(pl,1)} mW → ${pclass(pl)}`);}
+  else add('R3 / Q2','— (yok)','Harici akım sınırı','<span style="color:#dc2626">Önerilir: 15 Ω + PNP (veri sayfası §6.3.3, EVM)</span>');
+  add('R5 / C3',`${P.r5} Ω / 10 nF`,'Çıkış filtresi','Akım aynası glitch\'lerini ve EMI\'yi bastırır; ayrıca darbe akımını sınırlar');
+  add('D1','TVS (≈ 33 V) + Schottky → VSP','Çıkış koruması','Saha kablosundaki darbe ve ters gerilime karşı');
+  add('R_OD','OD → GND (veya MCU + 10 kΩ)','Çıkış etkinleştirme','Açık bırakılırsa çıkış KAPALI kalır (iç pull-up)');
+  add('R_EF','10 kΩ pull-up (ops.)','Hata bayrağı → MCU','Kablo kopması / uyum kaybında LOW olur');
+  add('RL',eng(P.rlRaw/1000),P.useV?'Akım → gerilim direnci (J2)':'Yük / alıcı şöntü',`${fx(ifs*ifs*P.rlRaw/1000,1)} mW → ${pclass(ifs*ifs*P.rlRaw/1000)}`+(P.useV?' · %0.1, ≤25 ppm/°C (doğruluğu doğrudan belirler)':''));
+  if(P.useV){
+    add('R7 / C4',`${eng(P.rf)} / ${P.cf} nF`,'Gerilim çıkışı filtresi',P.readF?`fc ≈ ${fx(1/(2*Math.PI*P.tau),0)} Hz, oturma (%0.1) ≈ ${fx(6.9*P.tau*1000,2)} ms`:'VOUT_F kullanılmıyorsa gerekmez');
+    if(P.zout>100)add('U2 (ops.)','Op-amp tampon (ör. OPA192, OPA2188)','Çıkış empedansını düşürür',`Çıkış empedansı ${fx(P.zout,0)} Ω; düşük empedanslı yük sürülecekse gerekli`);
+  }
+  $('bom').innerHTML='<tr><th>Ref</th><th>Değer</th><th>Görev</th><th>Not / güç</th></tr>'+L.join('');
+  $('bom').querySelectorAll('td').forEach(td=>td.style.textAlign='left');
+  $('bom').querySelectorAll('th').forEach(th=>th.style.textAlign='left');
+}
+
+function drawCheck(){
+  const {P}=state,{t,r,ifs,ireg}=fsPoint(P);
+  const L=[];const add=(c,txt,sub)=>L.push(`<li class="${c}"><i>${{ok:'✔',bad:'✖',warn:'!',man:'•'}[c]}</i><div>${txt}${sub?`<small>${sub}</small>`:''}</div></li>`);
+  if(P.dev==='200'){
+    const need=ifs*P.rl/1000+P.head,pic=pd200(P,P.vsp,ifs,P.rl,P.ext),tj=P.ta+P.theta*pic/1000;
+    add(need<=P.vsp?'ok':'bad','Tam skalada uyum gerilimi yeterli',`gereken ${fx(need,1)} V, mevcut ${fx(P.vsp,1)} V (veri sayfası ≥ 2.5 V pay önerir)`);
+    add(!r.clipped?'ok':'bad','INPUT/SET pini 0–5 V doğrusal aralıkta',`VIN = ${fx(r.vin,2)} V`);
+    add(P.useV||ifs<=25?'ok':'warn','Tam skala akım ≤ 25 mA (doğrusal aralık 0.01–25 mA)',`IFS = ${fx(ifs,2)} mA`);
+    add(P.vsp>=8&&P.vsp<=60?'ok':'bad','Besleme 8–60 V aralığında','');
+    add(tj<=125?'ok':tj<=150?'warn':'bad','Çip sıcaklığı sınır içinde',`Tj ≈ ${fx(tj,0)} °C (EF uyarısı 150 °C, kapanma 160 °C)`);
+    add(P.od?'ok':'warn','OD pini GND\'de (çıkış etkin)','Açık kalırsa iç pull-up çıkışı kapatır');
+    add('man','IS ve VG pinleri kısa devre (harici transistör yoksa)','Atlanırsa çıkış çalışmaz');
+    add('man','MODE pini: akım modu için açık/yüksek, gerilim modu için GND','İç pull-up ile açık bırakılırsa akım modu');
+    add('man','RSET\'in toprak ucu kaynakla aynı noktada; hassas, düşük sürüklenmeli direnç','1.5 Ω belirsizlik 1.5 kΩ\'da %0.1 hata yapar');
+    add('man','INPUT\'a seri direnç (negatif geçici gerilim ihtimali varsa)','−500 mV altı iç koruma diyotlarını açar');
+    if(P.useNet)add('warn','Ofset referansı harici VREF\'ten alınıyor','VREF doğruluğu ve sürüklenmesi 4 mA noktasını doğrudan belirler');
+    add('man','VSP\'de ≥ 100 nF dekuplaj, ters bağlantı için seri diyot','');
+    add('man','Çıkışta TVS + snubber (EVM: D1 SMAJ33A, R4/C5)','Saha tarafındaki darbelere karşı');
+    add('man','EF pini için pull-up','Açık uçlu; MCU lojik seviyesine çek');
+    $('check').innerHTML=L.join('');return;
+  }
+  const need=ifs*(P.rl+seriesR(P))/1000+P.head;
+  add(need<=P.vsp?'ok':'bad','Tam skalada uyum gerilimi yeterli',`gereken ${fx(need,1)} V, mevcut ${fx(P.vsp,1)} V`);
+  add(!r.clipped?'ok':'bad','VIN pini tam skalada doğrusal bölgede',`VIN = ${fx(r.vin,2)} V, sınır ${fx(r.vmax,2)} V`);
+  add(ifs<=25?'ok':ifs<=32?'warn':'bad','Tam skala akım belirtilen aralıkta (≤ 25 mA)',`IFS = ${fx(ifs,2)} mA`);
+  add(P.vsp>=8&&P.vsp<=40?'ok':'bad','Besleme 8–40 V önerilen aralıkta','');
+  add(ireg<=5?'ok':'bad','Regülatör yükü ≤ 5 mA',`${fx(ireg,2)} mA`);
+  const ps=Math.max(P.vsp-1.4-ifs*seriesR(P)/1000,0)*ifs;
+  add(ps<=P.fetmax?'ok':'warn','Çıkış kısa devresinde MOSFET gücü sınır içinde',`${fx(ps,0)} mW / ${fx(P.fetmax,0)} mW`);
+  if(P.useNet||P.useOfs)add('warn','Ofset referansı iç regülatörden alınıyor (±%5)','Hassas 4 mA için harici referans veya kalibrasyon önerilir');
+  add('man','OD pini GND\'ye veya MCU\'ya bağlı','Açık kalırsa iç pull-up çıkışı kapatır');
+  add('man','REGF\'te ≥ 470 nF kondansatör, VSP\'de ≥ 100 nF dekuplaj','');
+  add('man','RSET\'in toprak ucu kaynakla aynı noktada (yıldız toprak)','Giriş gerilimi RSET\'in toprağına göre ölçülür; 2.5 Ω seri direnç bile %0.1 hata yapar');
+  add('man','VIN\'e seri koruma direnci (≈ RSET)','XTR111 beslemesizken girişte gerilim olabiliyorsa');
+  if(P.useV){
+    const ld=1-P.reff/P.rlRaw;
+    add(ld<0.001?'ok':'warn',ld<0.001?'Okuyucu yükü gerilim çıkışını bozmuyor':'Okuyucu yükü gerilim çıkışını düşürüyor',`RL ${fx(P.rlRaw,1)} Ω ∥ okuyucu → ${fx(P.reff,1)} Ω (%${fx(ld*100,2)} düşüş). Hesaplayıcı RL'yi bunu telafi edecek şekilde seçer.`);
+    add(P.zout<=1000?'ok':'warn','Çıkış empedansı makul',`${fx(P.zout,0)} Ω; okuyucu en az 1000× büyük olmalı veya tampon kullanılmalı`);
+  }
+  const il=ilimAt(P,P.ta);
+  if(!P.useLim)add('bad','Harici akım sınırı (R3 + Q2) yok','Yük bağlanma anındaki tepe akım çipi bozabilir');
+  else add(il>=1.1*ifs&&ilimAt(P,25)<=50?'ok':'warn','Q2 akım sınırı tam skala ile 50 mA arasında',`${fx(il,1)} mA (${P.ta} °C) – ${fx(ilimAt(P,25),1)} mA (25 °C); IFS = ${fx(ifs,2)} mA`);
+  add('man','Çıkış filtresi (R5 15 Ω + C3 10 nF)','');
+  add('man','MOSFET VDS sınıfı ve çıkışta TVS / VSP\'ye kelepçe diyotu','Saha tarafındaki darbe ve ters gerilime karşı');
+  add('man','EF çıkışı kullanılıyorsa MCU lojik seviyesine pull-up','İç pull-up yalnızca ≈ 2 µA');
+  $('check').innerHTML=L.join('');
+}
+
+/* ---------------- Tasarım hesaplayıcı ---------------- */
+function e96(x){
+  if(!(x>0))return x;const dec=Math.floor(Math.log10(x)),m=x/10**dec;let best=1,bd=1e9;
+  for(let i=0;i<=96;i++){const v=Number((10**(i/96)).toPrecision(3));const e=Math.abs(Math.log(v/m));if(e<bd){bd=e;best=v}}
+  return Number((best*10**dec).toPrecision(3));
+}
+function designSolve(Vmin,Vmax,Imin,Imax,vreg){
+  const dV=Vmax-Vmin,dI=Imax-Imin;
+  if(!(dV>0)||!(dI>0))return {err:'Aralıklar geçersiz (max > min olmalı).'};
+  if(Vmin===0&&Imin===0)return {rset:10*dV/dI,useNet:false,useOfs:false,how:'Doğrudan: RSET = 10·ΔV/ΔI'};
+  const k=vreg/(vreg-Vmin+Imin*dV/dI);
+  if(Math.abs(k-1)<5e-4)return {rset:10*dV/dI,useNet:false,useOfs:false,how:'Kaynağın sıfır seviyesi zaten uygun: yalnızca RSET gerekir.'};
+  if(k>0&&k<1){const tot=10;return {rset:10*k*dV/dI,useNet:true,rb:k*tot,rin:(1-k)*tot,useOfs:false,
+    how:`VIN pinine Rin/Rb bölücüsü (oran k = ${k.toFixed(4)}): VIN = k·Vk + (1−k)·Vreg`}}
+  const G=dI/(10*dV),ginv=(G*Vmin-Imin/10)/vreg;
+  if(DEV!=='200'&&ginv>0&&G-ginv>0)return {rset:1/(G-ginv),useOfs:true,rofs:1/ginv,useNet:false,how:'SET pinindeki Rofs ile sıfır seviyesi aşağı kaydırıldı (§6.3.7).'};
+  return {err:DEV==='200'?'Bu aralık VREF ile gerçeklenemiyor: VREF değerini değiştir (0–5 V).':'Bu aralık, Vreg ile bu yöntemlerle gerçeklenemiyor. Vreg\'i (R1/R2) değiştir veya dış ofset devresi kullan.'};
+}
+function applyDesign(snap,resetV){
+  const Vmin=pf($('cVmin').value),Vmax=pf($('cVmax').value);
+  let P=readP(),vreg=P.dev==='200'?P.vref:vregOf(P,P.r1,P.r2),Imin=pf($('cImin').value),Imax=pf($('cImax').value),rlNew=null,rlMsg='';
+  if(P.dev==='200'&&P.useV){ // XTR200 gerilim modu: VOUT = 3.75·VIN
+    const Vo0=Imin,Vo1=Imax;
+    if(!(Vo1>Vo0)||!(Vmax>Vmin)){$('cInfo').textContent='Aralıklar geçersiz (max > min olmalı).';return}
+    const k=(Vo1-Vo0)/(3.75*(Vmax-Vmin)),q=x=>snap?e96(x):+x.toPrecision(5);
+    if(k>1+1e-9){$('cInfo').textContent=`Gerilim modunda kazanç sabit 3.75: giriş aralığı en az ${fx((Vo1-Vo0)/3.75,3)} V olmalı.`;return}
+    if(Vo1/3.75>5+1e-9){$('cInfo').textContent='Maks. çıkış 18.75 V (VIN = 5 V).';return}
+    let how,useNet=false,rin=0,rb=0;
+    if(Math.abs(k-1)<5e-4&&Math.abs(Vo0-3.75*Vmin)<2e-3)how='Doğrudan: VOUT = 3.75·VIN, ek devre gerekmez.';
+    else{
+      if(Math.abs(k-1)<5e-4){$('cInfo').textContent='Kazanç tam 3.75 iken ofset verilemez; giriş aralığını küçült.';return}
+      const vr=(Vo0/3.75-k*Vmin)/(1-k);
+      if(vr<-1e-9||vr>5+1e-9){$('cInfo').textContent=`Bu aralık için gereken VREF = ${fx(vr,3)} V, 0–5 V dışında.`;return}
+      useNet=true;rb=k*10;rin=(1-k)*10;$('vref').value=+Math.max(vr,0).toFixed(4);
+      how=`INPUT pinine Rin/Rb bölücüsü (k = ${k.toFixed(4)}) ve VREF = ${fx(Math.max(vr,0),3)} V: VIN = k·Vk + (1−k)·VREF`;
+    }
+    $('useNet').checked=useNet;if(useNet){$('rin').value=q(rin);$('rb').value=q(rb)}
+    if(resetV){const mid=(Vmin+Vmax)/2;$('vsrc').value=mid;$('vsrc_s').value=mid}
+    const dv=Vmax-Vmin;$('xmin').value=Math.max(0,+(Vmin-0.1*dv).toFixed(3));$('xmax').value=+(Vmax+0.1*dv).toFixed(3);
+    $('cInfo').innerHTML=`<b>${how}</b>`+(useNet?`<br>Rin = ${eng(q(rin))}, Rb = ${eng(q(rb))}`:'')+`<br>RL serbest (≥ 470 Ω için 18.75 V'da ILIM aşılmaz).`;
+    update();return;
+  }
+  if(P.useV){ // hedef gerilim → akım aralığı ve RL
+    const Vo0=Imin,Vo1=Imax,Ifs=pf($('cIfs').value);
+    if(!(Vo1>0&&Ifs>0)){$('cInfo').textContent='Gerilim çıkışı için max gerilim ve tam skala akım > 0 olmalı.';return}
+    const reffT=Vo1/(P.kf*Ifs)*1000;                 // Ω
+    const rn=P.rnext>0?P.rnext*1000:Infinity,branch=P.readF?P.rf*1000+rn:rn;
+    rlNew=isFinite(branch)?1/(1/reffT-1/branch):reffT;
+    if(!(rlNew>0)){$('cInfo').textContent='Okuyucu giriş direnci çok düşük: bu gerilim için RL bulunamıyor. Tampon op-amp kullan.';return}
+    Imax=Ifs;Imin=Ifs*Vo0/Vo1;
+    rlMsg=`<br>RL = ${eng((snap?e96(rlNew):+rlNew.toPrecision(5))/1000)} (hedef ${fx(rlNew,2)} Ω; okuyucu yükü telafi edildi) · akım ${fx(Imin,2)}–${fx(Imax,2)} mA`;
+  }
+  const d=designSolve(Vmin,Vmax,Imin,Imax,vreg);
+  if(d.err){$('cInfo').textContent=d.err;return}
+  const q=x=>snap?e96(x):+x.toPrecision(5);
+  const set=(id,v)=>{$(id).value=v};
+  set('rset',q(d.rset));
+  if(rlNew)set('rl',q(rlNew));
+  $('useNet').checked=!!d.useNet;$('useOfs').checked=!!d.useOfs;
+  if(d.useNet){set('rin',q(d.rin));set('rb',q(d.rb))}
+  if(d.useOfs)set('rofs',q(d.rofs));
+  if(resetV){const mid=(Vmin+Vmax)/2;$('vsrc').value=mid;$('vsrc_s').value=mid;}
+  const dv=Vmax-Vmin;$('xmin').value=Math.max(0,+(Vmin-0.1*dv).toFixed(3));$('xmax').value=+(Vmax+0.1*dv).toFixed(3);
+  $('cInfo').innerHTML=`<b>${d.how}</b><br>RSET = ${eng(q(d.rset))}`+(d.useNet?`, Rin = ${eng(q(d.rin))}, Rb = ${eng(q(d.rb))}`:'')+(d.useOfs?`, Rofs = ${eng(q(d.rofs))}`:'')+
+    rlMsg+(snap?'<br>E96 yuvarlama nedeniyle uç değerlerdeki küçük sapmaları tabloda gör.':'');
+  update();
+}
+$('cApply').onclick=()=>applyDesign($('cE96').checked);
+
+const PRESETS=[
+ ['0–5 V → 4–20 mA',0,5,4,20,250],
+ ['0–10 V → 4–20 mA',0,10,4,20,250],
+ ['1–5 V → 4–20 mA',1,5,4,20,250],
+ ['0–5 V → 0–20 mA',0,5,0,20,250],
+ ['0–10 V → 0–20 mA',0,10,0,20,250],
+ ['0–5 V → 0–5 V çıkış',0,5,0,5,250,'v'],
+ ['0–5 V → 0–10 V çıkış',0,5,0,10,500,'v'],
+ ['0–5 V → 1–5 V çıkış',0,5,1,5,250,'v'],
+ ['2–10 V → 0–20 mA',2,10,0,20,250],
+ ['0–3.3 V → 4–20 mA',0,3.3,4,20,250],
+ ['0–3.3 V → 0–20 mA',0,3.3,0,20,250],
+ ['0–3.3 V → 0–5 V çıkış',0,3.3,0,5,250,'v'],
+ ['0–3.3 V → 1–5 V çıkış',0,3.3,1,5,250,'v'],
+ ['0–1.8 V → 4–20 mA',0,1.8,4,20,250],
+ ['0–1.8 V → 0–20 mA',0,1.8,0,20,250],
+ ['0–1.8 V → 0–5 V çıkış',0,1.8,0,5,250,'v'],
+ ['0–1.8 V → 1–5 V çıkış',0,1.8,1,5,250,'v']
+];
+const PRESETS200=[
+ ['0–3 V → 0–20 mA',0,3,0,20,250],
+ ['0–2.5 V → 0–20 mA',0,2.5,0,20,250],
+ ['0–5 V → 0–20 mA',0,5,0,20,250],
+ ['0–3.3 V → 0–20 mA',0,3.3,0,20,250],
+ ['0–1.8 V → 0–20 mA',0,1.8,0,20,250],
+ ['0–3 V → 0–25 mA',0,3,0,25,250],
+ ['0–5 V → 4–20 mA',0,5,4,20,250],
+ ['0–3.3 V → 4–20 mA',0,3.3,4,20,250],
+ ['0–2.5 V → 4–20 mA',0,2.5,4,20,250],
+ ['0–1.8 V → 4–20 mA',0,1.8,4,20,250],
+ ['0–2.667 V → 0–10 V çıkış',0,2.667,0,10,1000,'v'],
+ ['0–5 V → 0–18.75 V çıkış',0,5,0,18.75,1000,'v'],
+ ['0–3.3 V → 0–10 V çıkış',0,3.3,0,10,1000,'v'],
+ ['0–3.3 V → 0–5 V çıkış',0,3.3,0,5,1000,'v'],
+ ['0–1.8 V → 0–5 V çıkış',0,1.8,0,5,1000,'v']
+];
+function buildPresets(){
+$('presets').innerHTML='';
+for(const p of (DEV==='200'?PRESETS200:PRESETS)){
+  const b=document.createElement('button');b.textContent=p[0];if(p[6]==='v')b.style.borderColor='#15803d';
+  b.onclick=()=>{
+    $('useV').checked=p[6]==='v';$('cIfs').value=20;$('metric').value=p[6]==='v'?'v':'i';
+    $('cVmin').value=p[1];$('cVmax').value=p[2];$('cImin').value=p[3];$('cImax').value=p[4];
+    $('r1').value=2;$('r2').value=3;if(DEV==='200')$('vref').value=3.3;$('rl').value=p[5];$('rsrc').value=0;$('cE96').checked=true;
+    if($('vsp').value<20){$('vsp').value=24;$('vsp_s').value=24}
+    applyDesign(true,true);
+  };
+  $('presets').appendChild(b);
+}
+
+const EVM=[
+ ['XTR111EVM (J3 açık): 0–5 V → 0–20 mA',false,0],
+ ['XTR111EVM (J3 takılı): 0–5 V → 4–20 mA',true,4],
+ ['XTR111EVM (J2 takılı): 0–5 V → 0–5 V çıkış',false,0,true]
+];
+for(const [name,j3,imin,j2] of (DEV==='200'?[]:EVM)){
+  const b=document.createElement('button');b.textContent=name;b.style.borderColor='#b45309';
+  b.onclick=()=>{
+    const v={vsp:24,rsrc:0,rin:10,rb:40.2,rset:2.49,rofs:120,r1:5.62,r2:8.25,rl:249,r3:15,r5:15,vbe:550,vsrc:2.5,xmin:0,xmax:5.5,cVmin:0,cVmax:5,cImin:j2?0:imin,cImax:j2?5:20,cIfs:20,rnext:1000,rf:10,cf:10};
+    for(const k in v){$(k).value=v[k];const sl=$(k+'_s');if(sl)sl.value=v[k]}
+    $('useNet').checked=j3;$('useOfs').checked=false;$('useLim').checked=true;$('useV').checked=!!j2;$('readAt').value='vout';$('metric').value=j2?'v':'i';
+    $('cInfo').innerHTML='<b>XTR111EVM değerleri (SBOU048C).</b> RSET 2.49 kΩ %0.1, Vreg: R9 5.62 k / R11 8.25 k ≈ 5.04 V, Q2 + R3 15 Ω akım sınırı, R5 15 Ω, RL1 249 Ω.'+(j2?' J2: RL1 çıkışa bağlı, VOUT = IOUT·249 Ω; VOUT_F = R7 10 k + C4 10 nF filtre çıkışı.':'')+(j3?' J3: R8 10 k (Rin) + R6 40.2 k (Rb → Vreg) ile 4 mA kaydırma.':' J3 açık: R8 10 k yalnızca VIN\'e seri koruma direnci, akımı etkilemez.');
+    update();
+  };
+  $('presets').appendChild(b);
+}
+if(DEV==='200')for(const [name,vm] of [['XTR200EVM (JP1 açık): 0–3 V → 0–20 mA',false],['XTR200EVM (JP1 takılı): 0–3 V → 0–11.25 V çıkış',true]]){
+  const b=document.createElement('button');b.textContent=name;b.style.borderColor='#b45309';
+  b.onclick=()=>{
+    const v={vsp:24,rsrc:0,rset:1.5,rl:vm?1000:250,head:2.5,vsrc:1.5,xmin:0,xmax:3.3,cVmin:0,cVmax:3,cImin:0,cImax:vm?11.25:20,cIfs:20,rnext:1000};
+    for(const k in v){$(k).value=v[k];const sl=$(k+'_s');if(sl)sl.value=v[k]}
+    $('useNet').checked=false;$('useExt').checked=false;$('odEn').checked=true;$('useV').checked=vm;$('metric').value=vm?'v':'i';
+    $('cInfo').innerHTML='<b>XTR200EVM değerleri (SBOU323).</b> R9 = RSET 1.5 kΩ %0.1 (0–3 V → 0–20 mA), JP2 takılı (OD = GND, çıkış etkin), Q1 yok (IS–VG kısa), D1/R4 snubber monte edilmemiş.'+(vm?' JP1 takılı: MODE = GND, gerilim modu VOUT = 3.75·VIN (3 V → 11.25 V); RSET etkisiz.':' JP1 açık: akım modu (iç pull-up).');
+    update();
+  };
+  $('presets').appendChild(b);
+}
+}
+buildPresets();
+function setDev(d){
+  if(d===DEV)return;
+  DEV=d;const is2=d==='200';
+  document.body.classList.toggle('is200',is2);
+  $('dev111').classList.toggle('on',!is2);$('dev200').classList.toggle('on',is2);
+  $('sch111').style.display=is2?'none':'';$('sch200').style.display=is2?'':'none';
+  $('ttl').textContent=is2?'XTR200 Devre Simülatörü':'XTR111 Devre Simülatörü';
+  $('hsub').textContent=is2?'Gerilim → akım / gerilim çevirici (0–5 V giriş, 4–20 mA / 0–20 mA veya 0–18.75 V) · Model: TI XTR200 veri sayfası SBOSAL6A, EVM SBOU323':'Gerilim → akım çevirici (4–20 mA / 0–20 mA / 0–5 V) · Model: TI XTR111 veri sayfası SBOS375D';
+  const T=(el,t)=>{if(!el)return;if(el.dataset.o===undefined)el.dataset.o=el.textContent;el.textContent=is2?t:el.dataset.o};
+  T($('h_pNet'),'Giriş Ofseti (INPUT pini, harici VREF)');T($('t_useNet'),'Rb bölücüsü takılı (4 mA kaydırma)');
+  T($('row_rin').querySelector('label'),'Rin (kaynak → INPUT)');T($('row_rb').querySelector('label'),'Rb (INPUT → VREF)');
+  T($('h_pVout'),'Çıkış Modu (MODE pini / JP1)');T($('t_useV'),'Gerilim modu (MODE = GND, VOUT = 3.75·VIN)');
+  T($('h_pLoad'),'Yük ve Harici Transistör (ops.)');T($('row_fetmax').querySelector('label'),'Harici transistör güç sınırı');
+  T($('row_theta').querySelector('label'),'RθJA (WSON DQC 69.4)');T($('row_vsp').querySelector('label'),'VSP besleme (8–60 V)');
+  $('vsp_s').max=is2?60:44;
+  const set=(k,v)=>{$(k).value=v;const sl=$(k+'_s');if(sl)sl.value=v};
+  set('vsp',24);set('head',is2?2.5:2);set('theta',is2?69.4:57.7);set('rsrc',0);
+  $('useV').checked=false;$('useExt').checked=false;$('odEn').checked=true;
+  buildPresets();$('presets').firstChild.click();
+}
+$('dev111').onclick=()=>setDev('111');$('dev200').onclick=()=>setDev('200');
+
+/* ---------------- Olaylar ---------------- */
+$('vregSet').addEventListener('input',()=>{ // istenen Vreg → R1
+  const v=num('vregSet'),r2=num('r2');
+  if(!(v>0)||!(r2>0))return;
+  const t=Math.min(Math.max(v,3),15);
+  let r1=r2*(t/3-1);
+  if(r1>0&&$('cE96').checked)r1=e96(r1);
+  $('r1').value=r1>0?+r1.toPrecision(4):0;
+});
+$('j3hit').addEventListener('click',()=>{$('useNet').checked=!$('useNet').checked;update()});
+$('useV').addEventListener('input',()=>{ // hesaplayıcı hedeflerini mA ↔ V çevir
+  const P=readP(),k=P.rl/1000*P.kf,c=x=>+x.toPrecision(4);
+  for(const id of ['cImin','cImax'])$(id).value=c(P.useV?num(id)*k:num(id)/k);
+  $('metric').value=P.useV?'v':'i';
+});
+for(const pid in GROUPS)for(const it of GROUPS[pid]){
+  if(it.type==='info')continue;
+  const a=$(it.id);a.addEventListener('input',()=>{const s=$(it.id+'_s');if(s)s.value=a.value;update()});
+  const s=$(it.id+'_s');if(s)s.addEventListener('input',()=>{a.value=s.value;update()});
+}
+['metric','band','xmin','xmax','cVmin','cVmax','cImin','cImax','cIfs'].forEach(id=>$(id).addEventListener('input',update));
+window.addEventListener('resize',drawChart);
+applyDesign(true,true);
+</script>
+</body>
+</html>
