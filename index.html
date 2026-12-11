@@ -12,8 +12,8 @@ header{padding:14px 20px;background:#1d2433;color:#fff;display:flex;gap:14px;ali
 header h1{margin:0;font-size:18px}
 header span{color:#aab4c8;font-size:12.5px}
 .wrap{display:grid;grid-template-columns:1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
-#sticky{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid var(--acc);padding:6px 16px;display:flex;gap:22px;flex-wrap:wrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-#sticky span{color:var(--mut);font-size:12px}#sticky b{font-size:17px;color:var(--acc)}#sticky .w{color:var(--bad)}
+#sticky,#xsticky{position:sticky;top:0;z-index:10;background:#fff;border-bottom:2px solid var(--acc);padding:6px 16px;display:flex;gap:22px;flex-wrap:wrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#sticky span,#xsticky span{color:var(--mut);font-size:12px}#sticky b,#xsticky b{font-size:17px;color:var(--acc)}#sticky .w,#xsticky .w{color:var(--bad)}
 .params{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
 .params .card{margin:0;padding:10px 12px}
 .params .row{grid-template-columns:1fr 78px 30px;margin:3px 0}
@@ -55,7 +55,7 @@ svg text{font-family:"Segoe UI",sans-serif}
 .toolbar input[type=number]{width:70px}
 .note{color:var(--mut);font-size:12px}
 @keyframes flow{to{stroke-dashoffset:-28}}
-#flow{animation:flow 1s linear infinite}
+#flow,#xflow,#xflow2{animation:flow 1s linear infinite}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
 .side .card:first-child{padding-bottom:4px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -77,6 +77,7 @@ td.okc{color:var(--ok);font-weight:600}td.badc{color:var(--bad);font-weight:600}
 .params{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .devsw{display:inline-flex;margin:0 10px}
 .devsw button{padding:6px 18px;border:1px solid #aab4c8;background:transparent;color:#fff;font-weight:700;border-radius:0}
+body.is11x #wrap111,body.is11x #sticky,body:not(.is11x) #app11x{display:none}
 .devsw button:first-child{border-radius:7px 0 0 7px}.devsw button:last-child{border-radius:0 7px 7px 0;border-left:0}
 .devsw button.on{background:#fff;color:#1d2433}
 body.is200 .d111,body:not(.is200) .d200{display:none!important}
@@ -86,12 +87,12 @@ body.is200 .d111,body:not(.is200) .d200{display:none!important}
 <header>
   <div class="devsw" id="langsw"><button id="langTR" class="on">TR</button><button id="langEN">EN</button></div>
   <h1 id="ttl">XTR111 Devre Simülatörü</h1>
-  <div class="devsw"><button id="dev111" class="on">XTR111</button><button id="dev200">XTR200</button></div>
+  <div class="devsw"><button id="dev111" class="on">XTR111</button><button id="dev200">XTR200</button><button id="dev11x">XTR115/116/117</button></div>
   <span id="hsub">Gerilim → akım çevirici (4–20 mA / 0–20 mA / 0–5 V) · Model: TI XTR111 veri sayfası SBOS375D</span>
 </header>
 
 <div id="sticky"></div>
-<div class="wrap">
+<div class="wrap" id="wrap111">
   <div class="card">
     <h2>Hızlı Başlangıç</h2>
     <div class="presets" id="presets"></div>
@@ -192,6 +193,59 @@ body.is200 .d111,body:not(.is200) .d200{display:none!important}
 </div>
 </div>
 
+<div id="app11x">
+<div id="xsticky"></div>
+<div class="wrap">
+  <div class="card">
+    <h2>Hızlı Başlangıç</h2>
+    <div class="presets" id="xpresets"></div>
+    <div class="sub" style="margin-top:8px">Gerilim girişi RIN üzerinden akıma çevrilir: IO = 100·VIN/RIN. 4 mA alt uç için gereken 40 µA ofset akımı, VREF (XTR117'de VREG) üzerinden R0 ile eklenir. Bir ön ayar seçince RIN ve R0 hesaplanıp E96 değerlerine yuvarlanır.</div>
+  </div>
+  <div class="main">
+    <div class="params">
+      <div class="card" id="xBes"><h2>Çevrim ve Yük</h2></div>
+      <div class="card" id="xGir"><h2>Giriş ve Ofset</h2></div>
+      <div class="card" id="xDev"><h2>Cihaz, Ortam ve Model</h2></div>
+      <div class="card" style="grid-column:1/-1">
+        <h2>Direnç Hesaplayıcı</h2>
+        <div class="sub">İstenen giriş ve çevrim akımı aralığını gir, RIN ve ofset direncini hesaplasın.</div>
+        <div class="row"><label id="xl_cVmin">Giriş min</label><input type="text" inputmode="decimal" id="xc_Vmin" value="0"><span class="u" id="xu_cVmin">V</span></div>
+        <div class="row"><label id="xl_cVmax">Giriş max</label><input type="text" inputmode="decimal" id="xc_Vmax" value="5"><span class="u" id="xu_cVmax">V</span></div>
+        <div class="row"><label>Akım min</label><input type="text" inputmode="decimal" id="xc_Imin" value="4"><span class="u">mA</span></div>
+        <div class="row"><label>Akım max</label><input type="text" inputmode="decimal" id="xc_Imax" value="20"><span class="u">mA</span></div>
+        <label class="chk"><input type="checkbox" id="xc_E96" checked> Sonucu E96 değerine yuvarla</label>
+        <div style="display:flex;gap:8px"><button class="pri" id="xcApply">Hesapla ve Uygula</button></div>
+        <div class="sub" id="xcInfo" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><h2>Devre Şeması (canlı)</h2><svg id="svgx" viewBox="0 0 860 540" width="100%"></svg></div>
+      <div class="card"><h2>Çalışma Noktası</h2><div class="kpis" id="xkpis"></div><ul class="msgs" id="xmsgs"></ul></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h2>Giriş – Çıkış Karakteristiği</h2>
+      <div class="toolbar"><label>Kaynak aralığı <input type="text" inputmode="decimal" id="xx_min" value="0"> – <input type="text" inputmode="decimal" id="xx_max" value="5.5"></label>
+        <label class="chk" style="margin:0"><input type="checkbox" id="xband" checked> En kötü durum bandı</label></div>
+      <canvas id="chartx" style="width:100%;height:330px;display:block;cursor:crosshair"></canvas>
+      <div class="note">Grafiğe tıklayıp sürükleyerek girişi değiştirebilirsin. Açık mavi bant: direnç toleransı, referans, ofset ve span hatası dahil en kötü durum.</div>
+    </div>
+    <div class="card"><h2>Tarama Tablosu (tasarım aralığı)</h2><table id="tblx"></table></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>Hata Bütçesi (tasarım aralığında, % span)</h2><div class="sub">Her kaynak tek başına değiştirilip uç noktalardaki en büyük sapma alınır. Toplam: en kötü durum (doğrusal toplam) ve RSS (istatistiksel).</div><table id="budgetx"></table><div class="sub" id="budgetNotex" style="margin-top:6px"></div></div>
+    <div class="card"><h2>Çevrim Besleme Uyumu</h2><div class="sub">Her çevrim besleme gerilimi için sürülebilecek en büyük alıcı direnci, alt ölçekteki cihaz gerilimi ve Q1 gücü.</div><table id="supplyx"></table><div class="sub" id="supplyNotex" style="margin-top:6px"></div></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>Malzeme Listesi (BOM)</h2><div class="sub">Değerler mevcut ayarlardan, güçler tam skala noktasından hesaplanır.</div><table id="bomx"></table></div>
+    <div class="card"><h2>Tasarım Kontrol Listesi</h2><ul class="check" id="checkx"></ul></div>
+  </div>
+  <div class="card note">
+    <b>Model hakkında (XTR115 / 116 / 117).</b> Bu cihazlar 2 telli akım çevrimi vericileridir: IO = 100·IIN (kazanç 100), IIN pini sanal 0 V'tadır, gerilim girişi RIN ile akıma çevrilir. Çıkış akımının büyük kısmını harici NPN transistör (Q1) taşır; cihaz V+ ile IO arasındaki gerilimle (en az 7.5 V, önerilen en çok 36 V, mutlak maks. 40 V) beslenir. Alt ölçek sınırı IQ'dur (XTR115/116: 0.2 mA, XTR117: 0.13 mA tipik); VREG/VREF'ten çekilen akım bu sınıra eklenir, bu yüzden 4 mA altına inebilmek için harici devre akımı yaklaşık 3.7 mA'den küçük olmalıdır. Aşırı ölçek sınırı ≈ 32 mA, doğrusal aralık 0.25 (XTR117: 0.2) – 25 mA. Hata bütçesi veri sayfasının maksimum (U sınıfı) değerlerini kullanır: span %0.2 (XTR117: %0.4), VOS 250 µV (XTR117: 500 µV), VREF ±%0.25. XTR117 için ofset referansı olarak VREG (5 V, ±0.1 V) kullanılır; XTR117'de VREF yoktur. Kaynak: SBOS124C (XTR115/116), SBOS344E (XTR117). Statik (DC) model; çevrim kararlılığı, HART, EMI ve geçici olaylar dahil değildir.
+  </div>
+</div>
+</div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1125,11 +1179,11 @@ function setDev(d){
   $('useV').checked=false;$('useExt').checked=false;$('odEn').checked=true;
   buildPresets();$('presets').firstChild.click();
 }
-$('dev111').onclick=()=>setDev('111');$('dev200').onclick=()=>setDev('200');
+
 
 
 /* ---------------- Dil (TR / EN) ---------------- */
-let LANG='tr';
+let LANG='tr',TAB='111';
 const I18N=`Akım modu: IOUT = 10·VIN/RSET (SET gerilimi VIN'e eşit, ≤ 5 V). Gerilim modu (MODE = GND): VOUT = 3.75·VIN sabit kazanç (RSET etkisiz, en çok 18.75 V). Doğrusal giriş aralığı 0–5 V. Çıkış transistörü çipin içinde (PMOS); IS ve VG pinleri kısa devre edilir, istenirse harici PNP/PMOS (Q1) bağlanıp çip gücü düşürülür (akım yine çipin 50 Ω algılama direncinden geçer). Dahili kısa devre akım sınırı 30/40/45 mA (min/tip/maks). Uyum payı tipik 2.2 V, öneri ≥ 2.5 V. 4–20 mA için INPUT pinine harici referanstan (VREF) Rin/Rb bölücüsü eklenir: VOS = 4 mA·RSET/10; XTR200'de regülatör ve SET-Vreg direnci yoktur. Hata bütçesi veri sayfasının maksimum değerlerini kullanır: VOS 800 µV, span %0.065, ofset akımı 10 µA, doğrusalsızlık %0.003, sürüklenmeler 3 µV/°C, 2 ppm/°C, 60 nA/°C. Statik (DC) model; EF uyarı sürelerini, gürültüyü ve geçici olayları içermez. Kaynak: SBOSAL6A, SBOU323. ⇒ Current mode: IOUT = 10·VIN/RSET (the SET voltage equals VIN, ≤ 5 V). Voltage mode (MODE = GND): VOUT = 3.75·VIN fixed gain (RSET has no effect, max 18.75 V). Linear input range 0–5 V. The output transistor is inside the chip (PMOS); IS and VG are shorted, or an external PNP/PMOS (Q1) can be connected to reduce chip power (the current still flows through the chip's 50 Ω sense resistor). Internal short-circuit current limit 30/40/45 mA (min/typ/max). Headroom is typically 2.2 V, ≥ 2.5 V recommended. For 4–20 mA, an Rin/Rb divider from an external reference (VREF) is added to the INPUT pin: VOS = 4 mA·RSET/10; the XTR200 has no regulator and no SET-to-Vreg resistor. The error budget uses the datasheet maximum values: VOS 800 µV, span 0.065 %, offset current 10 µA, nonlinearity 0.003 %, drifts 3 µV/°C, 2 ppm/°C, 60 nA/°C. Static (DC) model; it does not include EF warning delays, noise or transients. Source: SBOSAL6A, SBOU323.
 Kullanılan bağıntılar: IOUT = 10·VIN/RSET; çıkış dış P‑MOSFET ile kaskodlanır, uyum gerilimi ≈ VSP − 2 V; IS pini ≈ VSP − 1.4 V; VIN doğrusal aralığı 0…min(12 V, VSP − 2.3 V); regülatör VREGF = 3 V·(R1+R2)/R2 (en çok 5 mA, iç referans 2.85–3.15 V yani ±%5). Hata bütçesi ve en kötü durum bandı veri sayfasındaki maksimum değerleri kullanır: VOS 1.5 mV, span %0.1, ofset %0.02, doğrusalsızlık %0.02, sürüklenmeler 1.5 µV/°C, 5 ppm/°C, 30 ppm/°C. ⇒ Equations used: IOUT = 10·VIN/RSET; the output is cascoded with an external P-MOSFET, compliance voltage ≈ VSP − 2 V; IS pin ≈ VSP − 1.4 V; VIN linear range 0…min(12 V, VSP − 2.3 V); regulator VREGF = 3 V·(R1+R2)/R2 (max 5 mA, internal reference 2.85–3.15 V, i.e. ±5 %). The error budget and worst-case band use the datasheet maximum values: VOS 1.5 mV, span 0.1 %, offset 0.02 %, nonlinearity 0.02 %, drifts 1.5 µV/°C, 5 ppm/°C, 30 ppm/°C.
 Pozitif ofset (ör. 4 mA) için VIN pinine bir Rin/Rb bölücüsü (Vreg'e bağlı) kullanılır; SET pininden Vreg'e Rofs ise sıfır seviyesini ⇒ For a positive offset (e.g. 4 mA) an Rin/Rb divider (tied to Vreg) is used on the VIN pin; Rofs from the SET pin to Vreg instead shifts the zero level
@@ -1564,6 +1618,179 @@ XTR200EVM (JP1 takılı): 0–3 V → 0–11.25 V çıkış ⇒ XTR200EVM (JP1 f
  çıkış ⇒  output
 V çıkış ⇒ V output
 Q2 sınırı ⇒ Q2 limit
+CHF 10 pF–0.5 µF + CLF 2.2–22 µF, RISO 10 Ω veya RCOMP 50 Ω ⇒ CHF 10 pF–0.5 µF + CLF 2.2–22 µF, RISO 10 Ω or RCOMP 50 Ω
+Gerilim girişi RIN üzerinden akıma çevrilir: IO = 100·VIN/RIN. 4 mA alt uç için gereken 40 µA ofset akımı, VREF (XTR117'de VREG) üzerinden R0 ile eklenir. Bir ön ayar seçince RIN ve R0 hesaplanıp E96 değerlerine yuvarlanır. ⇒ A voltage input is converted to a current through RIN: IO = 100·VIN/RIN. The 40 µA offset current needed for the 4 mA low end is added through R0 from VREF (VREG on the XTR117). Picking a preset calculates RIN and R0 and rounds them to E96 values.
+İstenen giriş ve çevrim akımı aralığını gir, RIN ve ofset direncini hesaplasın. ⇒ Enter the desired input and loop-current ranges and it will calculate RIN and the offset resistor.
+Grafiğe tıklayıp sürükleyerek girişi değiştirebilirsin. Açık mavi bant: direnç toleransı, referans, ofset ve span hatası dahil en kötü durum. ⇒ Click and drag on the chart to change the input. Light blue band: worst case including resistor tolerance, reference, offset and span error.
+Her çevrim besleme gerilimi için sürülebilecek en büyük alıcı direnci, alt ölçekteki cihaz gerilimi ve Q1 gücü. ⇒ For each loop supply voltage: the largest receiver resistance that can be driven, the device voltage at low scale, and the Q1 power.
+Değerler mevcut ayarlardan, güçler tam skala noktasından hesaplanır. ⇒ Values come from the current settings; powers are calculated at the full-scale point.
+Bu cihazlar 2 telli akım çevrimi vericileridir: IO = 100·IIN (kazanç 100), IIN pini sanal 0 V'tadır, gerilim girişi RIN ile akıma çevrilir. Çıkış akımının büyük kısmını harici NPN transistör (Q1) taşır; cihaz V+ ile IO arasındaki gerilimle (en az 7.5 V, önerilen en çok 36 V, mutlak maks. 40 V) beslenir. Alt ölçek sınırı IQ'dur (XTR115/116: 0.2 mA, XTR117: 0.13 mA tipik); VREG/VREF'ten çekilen akım bu sınıra eklenir, bu yüzden 4 mA altına inebilmek için harici devre akımı yaklaşık 3.7 mA'den küçük olmalıdır. Aşırı ölçek sınırı ≈ 32 mA, doğrusal aralık 0.25 (XTR117: 0.2) – 25 mA. Hata bütçesi veri sayfasının maksimum (U sınıfı) değerlerini kullanır: span %0.2 (XTR117: %0.4), VOS 250 µV (XTR117: 500 µV), VREF ±%0.25. XTR117 için ofset referansı olarak VREG (5 V, ±0.1 V) kullanılır; XTR117'de VREF yoktur. Kaynak: SBOS124C (XTR115/116), SBOS344E (XTR117). Statik (DC) model; çevrim kararlılığı, HART, EMI ve geçici olaylar dahil değildir. ⇒ These devices are two-wire current-loop transmitters: IO = 100·IIN (gain 100), the IIN pin sits at a virtual 0 V, and a voltage input is converted to a current with RIN. Most of the output current is carried by an external NPN transistor (Q1); the device is powered by the voltage between V+ and IO (at least 7.5 V, recommended at most 36 V, absolute max 40 V). The low-scale limit is IQ (XTR115/116: 0.2 mA, XTR117: 0.13 mA typical); the current drawn from VREG/VREF adds to this limit, so to go below 4 mA the external circuit current must be below about 3.7 mA. The over-scale limit is ≈ 32 mA, linear range 0.25 (XTR117: 0.2) – 25 mA. The error budget uses the datasheet maximum (U grade) values: span 0.2 % (XTR117: 0.4 %), VOS 250 µV (XTR117: 500 µV), VREF ±0.25 %. For the XTR117 the offset reference is VREG (5 V, ±0.1 V); the XTR117 has no VREF. Source: SBOS124C (XTR115/116), SBOS344E (XTR117). Static (DC) model; loop stability, HART, EMI and transients are not included.
+Çevrim ve Yük ⇒ Loop and Load
+Giriş ve Ofset ⇒ Input and Offset
+Cihaz, Ortam ve Model ⇒ Device, Environment and Model
+Çevrim Besleme Uyumu ⇒ Loop Supply Compatibility
+Çevrim besleme gerilimi VLOOP ⇒ Loop supply voltage VLOOP
+Ters bağlantı koruması ⇒ Reverse-polarity protection
+Yok (0 V) ⇒ None (0 V)
+Seri diyot (0.7 V) ⇒ Series diode (0.7 V)
+Diyot köprüsü (1.4 V) ⇒ Diode bridge (1.4 V)
+Alıcı + hat direnci RL ⇒ Receiver + wire resistance RL
+Harici transistör Q1 kullan (önerilir) ⇒ Use external transistor Q1 (recommended)
+Q1 güç sınırı ⇒ Q1 power limit
+Giriş türü ⇒ Input type
+Gerilim girişi (RIN üzerinden) ⇒ Voltage input (via RIN)
+Akım girişi (IIN, sensör) ⇒ Current input (IIN, sensor)
+Kaynak gerilimi Vk ⇒ Source voltage Vk
+Giriş akımı IIN ⇒ Input current IIN
+RIN (kaynak → IIN) ⇒ RIN (source → IIN)
+Ofset direnci R0 kullan (VREF/VREG → IIN) ⇒ Use offset resistor R0 (VREF/VREG → IIN)
+Harici devre akımı (VREG/VREF) ⇒ External circuit current (VREG/VREF)
+=Cihaz ⇒ Device
+XTR115 (VREF 2.5 V) ⇒ XTR115 (VREF 2.5 V)
+XTR117 (VREF yok, VREG 5 V) ⇒ XTR117 (no VREF, VREG 5 V)
+Giriş akımı min ⇒ Input current min
+Giriş akımı max ⇒ Input current max
+Akım min ⇒ Current min
+Akım max ⇒ Current max
+4–20 mA çevrim vericisi ⇒ 4–20 mA loop transmitter
+IRET (yerel GND) ⇒ IRET (local GND)
+çevrim − ⇒ loop −
+R0 yok ⇒ no R0
+=yok ⇒ none
+Çevrim akımı IO ⇒ Loop current IO
+Alıcı gerilimi ⇒ Receiver voltage
+Giriş akımı IIN ⇒ Input current IIN
+sensör akımı ⇒ sensor current
+Cihaz gerilimi V+ ⇒ Device voltage V+
+gereken ≥ 7.5 V, ≤ 36 V ⇒ required ≥ 7.5 V, ≤ 36 V
+Q1 gücü ⇒ Q1 power
+Çip gücü ⇒ Chip power
+çip ⇒ chip
+Q1 yok ⇒ no Q1
+Alt ölçek sınırı ⇒ Low-scale limit
+IQ + harici devre akımı ⇒ IQ + external circuit current
+±0.1 V (≈ %2) ⇒ ±0.1 V (≈ 2 %)
+±%0.25 maks. ⇒ ±0.25 % max.
+Çevrim uyumu aşıldı! ⇒ Loop compliance exceeded!
+32 mA sınırı ⇒ 32 mA limit
+VLOOP mutlak maksimum 40 V değerini aşıyor. ⇒ VLOOP exceeds the absolute maximum of 40 V.
+Cihaz gerilimi ⇒ Device voltage
+V: önerilen 36 V üstünde (mutlak maks. 40 V). Seri direnç veya zener ekle. ⇒ V: above the recommended 36 V (absolute max 40 V). Add a series resistor or a zener.
+V: mutlak maksimum 40 V aşıldı. ⇒ V: the absolute maximum of 40 V is exceeded.
+Çevrim uyumu aşıldı: akım ⇒ Loop compliance exceeded: current limited to
+mA ile sınırlı (V+ en az 7.5 V olmalı). RL'yi küçült veya VLOOP'u artır; gereken en az VLOOP ≈ ⇒ mA (V+ must be at least 7.5 V). Reduce RL or increase VLOOP; minimum VLOOP required ≈
+Akım 32 mA aşırı ölçek sınırında kırpılıyor. ⇒ The current is clipped at the 32 mA over-scale limit.
+Alt ölçek sınırı: çıkış en az ⇒ Low-scale limit: the output is at least
+mA olur (IQ ≈ ⇒ mA (IQ ≈
+mA + harici devre akımı). 0 mA üretilemez. ⇒ mA + external circuit current). 0 mA cannot be produced.
+Akım 25 mA üstünde: doğrusal aralığın dışında. ⇒ Current above 25 mA: outside the linear range.
+Harici devre akımı 3.5 mA üstünde: çıkış 4 mA altına inemez. ⇒ External circuit current above 3.5 mA: the output cannot go below 4 mA.
+VREG en çok yaklaşık 5 mA verebilir; harici devre akımını düşür. ⇒ VREG can supply about 5 mA at most; reduce the external circuit current.
+IIN 250 µA üstünde: doğrusal aralığın (25 mA) dışına çıkıyor. ⇒ IIN is above 250 µA: outside the linear range (25 mA).
+mW, girilen sınır ⇒ mW, which exceeds the entered limit of
+Q1 yok: çip gücü ⇒ No Q1: chip power
+mW, Tj ≈ ⇒ mW, Tj ≈
+°C. Yüksek VLOOP ve akımda Q1 gerekir. ⇒ °C. Q1 is needed at high VLOOP and current.
+°C (maks. Tj 165 °C). ⇒ °C (max Tj 165 °C).
+Ortam sıcaklığı belirtilen ⇒ Ambient temperature is above the specified
+°C üstünde. ⇒ °C.
+Tüm kontroller geçti: çevrim uyumu yeterli, akım aralığında. ⇒ All checks passed: loop compliance is sufficient, current is within range.
+Aşırı ölçek sınırı ⇒ Over-scale limit
+Çevrim akımı (mA) ⇒ Loop current (mA)
+Giriş akımı IIN (µA) ⇒ Input current IIN (µA)
+=Giriş akımı ⇒ Input current
+En kötü durum IO ⇒ Worst-case IO
+RIN toleransı (± ⇒ RIN tolerance (±
+R0 toleransı (± ⇒ R0 tolerance (±
+doğruluğu (± ⇒ accuracy (±
+maks.) ⇒ max.)
+Giriş ofset gerilimi (maks. ⇒ Input offset voltage (max.
+Span hatası (maks. % ⇒ Span error (max. %
+Giriş kutuplama akımı (≈ 60 nA) ⇒ Input bias current (≈ 60 nA)
+Doğrusalsızlık (maks. % ⇒ Nonlinearity (max. %
+span) ⇒ of span)
+sürüklenmesi ( ⇒ drift (
+Ofset sürüklenmesi ( ⇒ Offset drift (
+Span sürüklenmesi (20 ppm/°C) ⇒ Span drift (20 ppm/°C)
+Kutuplama akımı sürüklenmesi (150 pA/°C) ⇒ Bias current drift (150 pA/°C)
+En büyük katkı VREG'in ±0.1 V doğruluğundan. 4 mA ofsetini hassas bir harici referanstan (REF3025 gibi) türet. ⇒ The largest contribution comes from VREG's ±0.1 V accuracy. Derive the 4 mA offset from a precision external reference (such as REF3025).
+En büyük katkı iç referanstan. Daha hassas harici referans kullan ya da yazılımla kalibre et. ⇒ The largest contribution comes from the internal reference. Use a more precise external reference or calibrate in software.
+En büyük katkı E96 yuvarlamasından. RIN'e seri küçük bir direnç ekle, E192 değer kullan ya da kalibre et. ⇒ The largest contribution comes from E96 rounding. Add a small series resistor to RIN, use an E192 value, or calibrate.
+En büyük katkı direnç toleransından. Daha sıkı tolerans (%0.05) kullan. ⇒ The largest contribution comes from resistor tolerance. Use tighter tolerance (0.05 %).
+Giriş span'ı küçük olduğu için ofset gerilimi baskın. Giriş tam skalasını en az 0.5 V yap. ⇒ The offset voltage dominates because the input span is small. Make the input full scale at least 0.5 V.
+VLOOP ⇒ VLOOP
+Maks. RL @ ⇒ Max. RL @
+V+ @ alt ölçek ⇒ V+ @ low scale
+gücü (en kötü) ⇒ power (worst case)
+Çip ⇒ Chip
+Mevcut RL için gereken en düşük VLOOP: ⇒ Lowest VLOOP required for the current RL:
+(V+ ≥ 7.5 V ve koruma düşümü ⇒ (V+ ≥ 7.5 V and protection drop of
+V dahil). Alt ölçekte cihaz gerilimi en yüksektir; 36 V'u aşıyorsa seri direnç veya zener kullan. ⇒ V included). The device voltage is highest at low scale; if it exceeds 36 V, use a series resistor or a zener.
+2 telli 4–20 mA çevrim vericisi ⇒ Two-wire 4–20 mA loop transmitter
+Gerilim → akım dönüşümü (IO = 100·V/RIN) ⇒ Voltage-to-current conversion (IO = 100·V/RIN)
+%0.1, ≤ 25 ppm/°C ince film · ⇒ 0.1 %, ≤ 25 ppm/°C thin film ·
+mW → ⇒ mW →
+4 mA ofseti ( ⇒ 4 mA offset (
+→ IIN) ⇒ → IIN)
+%0.1 · ⇒ 0.1 % ·
+Çıkış akımının büyük kısmını taşır ⇒ Carries most of the output current
+Gücü ≈ ⇒ Power ≈
+mW. Veri sayfası örnekleri: 2N4922G (TO-126), FCX690BTA (SOT-89), MMBTA28-7-F (SOT-23). Önerilen: ⇒ mW. Datasheet examples: 2N4922G (TO-126), FCX690BTA (SOT-89), MMBTA28-7-F (SOT-23). Recommended:
+; ısıl derating'i kontrol et. MOSFET önerilmez. ⇒ ; check the thermal derating. A MOSFET is not recommended.
+(soğutuculu) ⇒ (with heatsink)
+— (yok) ⇒ — (none)
+Harici transistör ⇒ External transistor
+Yüksek VLOOP ve akımda çip kendi kendini ısıtır: Tj ≈ ⇒ At high VLOOP and current the chip self-heats: Tj ≈
+Çevrim kararlılığı ⇒ Loop stability
+HART için 2–3 nF kullan. Düşük ESR'li seramik ⇒ Use 2–3 nF for HART. Low-ESR ceramic
+V+ dekuplajı ⇒ V+ decoupling
+Besleme pinine mümkün olduğunca yakın ⇒ As close to the supply pin as possible
+Diyot köprüsü (1N4148 ×4) ⇒ Diode bridge (1N4148 ×4)
+Seri diyot ⇒ Series diode
+Ters bağlantı koruması ⇒ Reverse-polarity protection
+Düşüm ⇒ Drop
+V; uyum gerilimine eklenir (≈ 9 V uyum köprüyle) ⇒ V; added to the compliance voltage (≈ 9 V compliance with a bridge)
+Aşırı gerilim koruması ⇒ Overvoltage protection
+Zener kullanılıyorsa ters bağlantı için seri diyot da gerekir ⇒ If a zener is used, a series diode is also needed for reverse polarity
+VREF kapasitif yük kararlılığı ⇒ VREF capacitive-load stability
+Yalnızca VREF pinine kondansatör bağlanırsa (veri sayfası Şekil 8-4) ⇒ Only if a capacitor is connected to the VREF pin (datasheet Figure 8-4)
+Alıcı şöntü + hat ⇒ Receiver shunt + wire
+Tam skalada V+ ≥ 7.5 V ⇒ V+ ≥ 7.5 V at full scale
+Alt ölçekte V+ ≤ 36 V (mutlak maks. 40 V) ⇒ V+ ≤ 36 V at low scale (absolute max 40 V)
+Tam skala akım ≤ 25 mA ⇒ Full-scale current ≤ 25 mA
+Alt ölçek ≥ IQ + harici akım ( ⇒ Low scale ≥ IQ + external current (
+Hedef alt uç ⇒ Target low end
+Q1 gücü sınır içinde ⇒ Q1 power within the limit
+Q1 yok: çip gücü yüksek olabilir ⇒ No Q1: chip power may be high
+Yüksek VLOOP ve akımda harici transistör önerilir ⇒ An external transistor is recommended at high VLOOP and current
+Ofset referansı VREG'den alınıyor (±0.1 V ≈ %2) ⇒ The offset reference comes from VREG (±0.1 V ≈ 2 %)
+Hassas 4 mA için harici referans veya kalibrasyon şart ⇒ An external reference or calibration is required for a precise 4 mA
+Ofset referansı ⇒ Offset reference
+(maks. ±%0.25) ⇒ (max. ±0.25 %)
+Daha hassas sonuç için harici referans düşün ⇒ Consider an external reference for a more precise result
+Harici devrenin tüm dönüş akımı IRET'ten geçmeli ⇒ All return current of the external circuit must flow through IRET
+Aksi halde çevrim akımı hatalı olur ⇒ Otherwise the loop current will be wrong
+Giriş tam skalası ≥ 0.5 V ⇒ Input full scale ≥ 0.5 V
+Ofset gerilimi ve sürüklenme etkisini azaltır ⇒ Reduces the effect of offset voltage and drift
+V+ ile IO arasında 10 nF (HART için 2–3 nF) ⇒ 10 nF between V+ and IO (2–3 nF for HART)
+Ters bağlantı için seri diyot veya diyot köprüsü, aşırı gerilim için zener/TVS ⇒ Series diode or diode bridge for reverse polarity, zener/TVS for overvoltage
+Q1'i çipten uzağa, ısıyı dışarı iletecek şekilde yerleştir ⇒ Place Q1 away from the chip, so that heat is conducted outside
+Q1'in ısısı çipte ısıl hataya yol açar ⇒ Q1's heat causes thermal error in the chip
+Aralıklar geçersiz (max > min olmalı). ⇒ Invalid ranges (max must be > min).
+Alt uç ⇒ The low end cannot go below
+mA altına inemez (IQ sınırı). ⇒ mA (IQ limit).
+Bu aralık için negatif ofset gerekir: alt uç gerilimi fazla yüksek veya alt akım fazla düşük. ⇒ This range needs a negative offset: the low-end voltage is too high or the low-end current too low.
+Ofset gerekmez: yalnızca RIN. ⇒ No offset needed: RIN only.
+Akım girişinde kazanç sabit 100: ΔIO = 100·ΔIIN (ΔIIN ≈ ⇒ In current-input mode the gain is fixed at 100: ΔIO = 100·ΔIIN (ΔIIN ≈
+µA olmalı). ⇒ µA required).
+Ofset gerekmez. ⇒ No offset needed.
+0.8–4 V → 4–20 mA (RIN 20 kΩ) ⇒ 0.8–4 V → 4–20 mA (RIN 20 kΩ)
+IIN 0–160 µA → 4–20 mA ⇒ IIN 0–160 µA → 4–20 mA
+XTR115/116/117 ⇒ XTR115/116/117
+XTR115 / 116 / 117 Devre Simülatörü ⇒ XTR115 / 116 / 117 Circuit Simulator
+2 telli 4–20 mA akım çevrimi vericisi · Model: TI XTR115/116 (SBOS124C) ve XTR117 (SBOS344E) veri sayfaları ⇒ Two-wire 4–20 mA current-loop transmitter · Model: TI XTR115/116 (SBOS124C) and XTR117 (SBOS344E) datasheets
+Model hakkında (XTR115 / 116 / 117). ⇒ About the model (XTR115 / 116 / 117).
+Kaynak aralığı ⇒ Source range
 Saha tarafındaki darbe ve ters gerilime karşı ⇒ Against surges and reverse voltage on the field side
 =aşağı ⇒ down
 =Çıkış gerilimi ⇒ Output voltage
@@ -1593,10 +1820,379 @@ function translateAll(){
 function setLang(l){
   LANG=l;$('langTR').classList.toggle('on',l==='tr');$('langEN').classList.toggle('on',l==='en');
   document.documentElement.lang=l;document.title=l==='en'?'XTR111 / XTR200 Circuit Simulator':'XTR111 / XTR200 Devre Simülatörü';
-  trCache.clear();update();
+  trCache.clear();update();if(TAB==='11x')updateX();
 }
 $('langTR').onclick=()=>setLang('tr');$('langEN').onclick=()=>setLang('en');
 const _update=update;update=function(){_update();translateAll()};
+
+
+/* ---------------- XTR115 / XTR116 / XTR117 (2 telli akım çevrimi vericisi) ---------------- */
+const XD={
+ '115':{n:'XTR115',ref:'VREF',vref:2.5,vtol:0.0025,vtolT:0.0005,vd:35e-6,iq:0.2,iqx:0.25,imin:0.25,span:0.002,spanT:0.0005,spd:20e-6,vos:250e-6,vosT:100e-6,vosd:3e-6,nl:1e-4,tmax:85,theta:128.2},
+ '116':{n:'XTR116',ref:'VREF',vref:4.096,vtol:0.0025,vtolT:0.0005,vd:35e-6,iq:0.2,iqx:0.25,imin:0.25,span:0.002,spanT:0.0005,spd:20e-6,vos:250e-6,vosT:100e-6,vosd:3e-6,nl:1e-4,tmax:85,theta:128.2},
+ '117':{n:'XTR117',ref:'VREG',vref:5,vtol:0.02,vtolT:0.01,vd:20e-6,iq:0.13,iqx:0.2,imin:0.2,span:0.004,spanT:0.0005,spd:20e-6,vos:500e-6,vosT:100e-6,vosd:6e-6,nl:2e-4,tmax:125,theta:60.7}
+};
+const XG=[
+ ['xBes',[
+  {id:'x_vloop',l:'Çevrim besleme gerilimi VLOOP',u:'V',v:24,slider:[0,40,0.1]},
+  {id:'x_prot',type:'select',l:'Ters bağlantı koruması',opts:[['0','Yok (0 V)'],['0.7','Seri diyot (0.7 V)'],['1.4','Diyot köprüsü (1.4 V)']],v:'0.7'},
+  {id:'x_rl',l:'Alıcı + hat direnci RL',u:'Ω',v:250},
+  {id:'x_useq1',type:'check',l:'Harici transistör Q1 kullan (önerilir)',v:true},
+  {id:'x_q1',l:'Q1 güç sınırı',u:'mW',v:1000}
+ ]],
+ ['xGir',[
+  {id:'x_mode',type:'select',l:'Giriş türü',opts:[['v','Gerilim girişi (RIN üzerinden)'],['i','Akım girişi (IIN, sensör)']],v:'v'},
+  {id:'x_vsrc',l:'Kaynak gerilimi Vk',u:'V',v:2.5,slider:[0,12,0.001]},
+  {id:'x_iinsrc',l:'Giriş akımı IIN',u:'µA',v:100,slider:[0,260,0.1]},
+  {id:'x_rin',l:'RIN (kaynak → IIN)',u:'kΩ',v:25},
+  {id:'x_useoff',type:'check',l:'Ofset direnci R0 kullan (VREF/VREG → IIN)',v:true},
+  {id:'x_r0',l:'R0',u:'kΩ',v:62.5},
+  {id:'x_iext',l:'Harici devre akımı (VREG/VREF)',u:'mA',v:0}
+ ]],
+ ['xDev',[
+  {id:'x_dev',type:'select',l:'Cihaz',opts:[['115','XTR115 (VREF 2.5 V)'],['116','XTR116 (VREF 4.096 V)'],['117','XTR117 (VREF yok, VREG 5 V)']],v:'115'},
+  {id:'x_theta',l:'RθJA',u:'°C/W',v:128.2},
+  {id:'x_ta',l:'Maks. ortam sıcaklığı',u:'°C',v:60},
+  {id:'x_tmin',l:'Min. ortam sıcaklığı',u:'°C',v:-20},
+  {id:'x_tc',l:'Direnç sıcaklık katsayısı',u:'ppm',v:25},
+  {id:'x_tol',l:'Direnç toleransı',u:'%',v:0.1},
+  {id:'x_model',type:'select',l:'Model',opts:[['ideal','İdeal (hatasız)'],['typ','Tipik (katalog)']],v:'typ'}
+ ]]
+];
+for(const [pid,items] of XG){
+  const box=$(pid);
+  for(const it of items){
+    if(it.type==='check'){const l=document.createElement('label');l.className='chk';l.id='row_'+it.id;l.innerHTML=`<input type="checkbox" id="${it.id}" ${it.v?'checked':''}> <span>${it.l}</span>`;box.appendChild(l);continue}
+    const r=document.createElement('div');r.className='row';r.id='row_'+it.id;
+    if(it.type==='select')r.innerHTML=`<label>${it.l}</label><select id="${it.id}" style="grid-column:2/4">${it.opts.map(o=>`<option value="${o[0]}" ${o[0]===it.v?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+    else r.innerHTML=`<label>${it.l}</label><input type="text" inputmode="decimal" id="${it.id}" value="${it.v}"><span class="u">${it.u}</span>`+(it.slider?`<input type="range" id="${it.id}_s" min="${it.slider[0]}" max="${it.slider[1]}" step="${it.slider[2]}" value="${it.v}">`:'');
+    box.appendChild(r);
+  }
+}
+function readX(){
+  const D=XD[$('x_dev').value];
+  return {dev:$('x_dev').value,D,vloop:num('x_vloop'),vprot:num('x_prot'),rl:num('x_rl'),useQ:chk('x_useq1'),q1max:num('x_q1'),
+   mode:$('x_mode').value,vsrc:num('x_vsrc'),iinsrc:num('x_iinsrc'),rin:num('x_rin'),useOff:chk('x_useoff'),r0:num('x_r0'),iext:num('x_iext'),
+   theta:num('x_theta'),ta:num('x_ta'),tmin:num('x_tmin'),tc:num('x_tc'),tol:num('x_tol')/100,model:$('x_model').value};
+}
+const NOMX={k:[1,1],vos:0,span:0,ib:0,vr:1,iqf:1};
+const typX=D=>({k:[1,1],vos:D.vosT,span:D.spanT,ib:3.5e-5,vr:1+D.vtolT,iqf:1});
+const mkx=o=>Object.assign({k:[1,1],vos:0,span:0,ib:0,vr:1,iqf:1},o);
+const xIn=P=>P.mode==='i'?P.iinsrc:P.vsrc;
+function coreX(P,x,d){
+  const D=P.D,rin=P.rin*d.k[0],r0=P.r0*d.k[1];
+  let iin=P.mode==='i'?x/1000:(rin>0?x/rin:0);                 // mA (V/kΩ)
+  if(P.mode!=='i'&&rin>0)iin+=d.vos/rin;
+  if(P.useOff&&r0>0)iin+=D.vref*d.vr/r0;
+  iin+=d.ib;
+  const iideal=Math.max(100*iin*(1+d.span),0);
+  const imin=D.iq*d.iqf+P.iext,under=iideal<imin,io=Math.max(iideal,imin);
+  const ilim=32,icomp=Math.max(P.vloop-P.vprot-7.5,0)/Math.max(P.rl,1e-6)*1000;
+  const i=Math.min(io,ilim,icomp),vdev=P.vloop-P.vprot-i*P.rl/1000;
+  return {iin,iideal,imin,under,io,i,ilim,icomp,vdev,vrl:i*P.rl/1000,compLim:io>icomp+1e-9&&icomp<=ilim,limLim:io>ilim+1e-9&&ilim<icomp};
+}
+const dmX=P=>P.model==='ideal'?NOMX:typX(P.D);
+function worstX(P,x){
+  let lo=1e9,hi=-1e9;const D=P.D,t=P.tol;
+  for(let m=0;m<4;m++)for(let s=0;s<32;s++){
+    const k=[m&1?1+t:1-t,m&2?1+t:1-t];
+    const d={k,vos:(s&1?1:-1)*D.vos,span:(s&2?1:-1)*D.span,ib:(s&4?1:-1)*6e-5,vr:1+(s&8?1:-1)*D.vtol,iqf:s&16?D.iqx/D.iq:1};
+    const r=coreX(P,x,d);if(r.i<lo)lo=r.i;if(r.i>hi)hi=r.i;
+  }
+  return [lo,hi];
+}
+function pwrX(P,r){
+  const D=P.D,v=r.vdev;
+  const pq=P.useQ?Math.max(v,0)*r.i:0;
+  const pc=P.useQ?v*D.iq+r.i*r.i*0.025+Math.max(v-5,0)*P.iext:Math.max(v,0)*r.i;
+  return {pq,pc,tj:P.ta+P.theta*pc/1000};
+}
+function tgX(){return {Vmin:num('xc_Vmin'),Vmax:num('xc_Vmax'),Imin:num('xc_Imin'),Imax:num('xc_Imax')}}
+
+/* şema */
+(function buildX(){
+  const sx=$('svgx');TARGET=sx;
+  const pin=(x,y,s,a)=>txt(x,y+4,s,{'text-anchor':a,'font-size':11,fill:'#344'});
+  el('rect',{x:340,y:120,width:160,height:310,rx:7,fill:'#eaf0ff',stroke:W,'stroke-width':2});
+  txt(420,398,'XTR115 / 116 / 117',{id:'xt_name','text-anchor':'middle','font-size':16,'font-weight':700});
+  txt(420,416,'4–20 mA çevrim vericisi',{'text-anchor':'middle','font-size':11,fill:'#667085'});
+  pin(346,150,'VREF (1)','start');pin(346,215,'IIN (2)','start');pin(346,270,'IRET (3)','start');pin(346,360,'IO (4)','start');
+  pin(494,150,'VREG (8)','end');pin(494,215,'V+ (7)','end');pin(494,270,'B (6)','end');pin(494,320,'E (5)','end');
+  // Giriş
+  el('circle',{cx:50,cy:240,r:16,fill:'#fff',stroke:W,'stroke-width':1.8});txt(50,245,'Vk',{'text-anchor':'middle','font-size':12,id:'xt_vkl'});
+  wire('M50 224V215H90');resH(90,150,215,'xrin');txt(120,199,'',{id:'xt_rin','text-anchor':'middle'});
+  wire('M150 215H340');dot(200,215);
+  wire('M50 256V275');gnd(50,275);txt(50,308,'',{id:'xt_vsrc','text-anchor':'middle','font-weight':700});
+  wire('M340 150H200V165');resV(200,165,200,'xr0');wire('M200 200V215');txt(214,188,'',{id:'xt_r0'});txt(214,138,'',{id:'xt_vref','font-weight':700,fill:'#b45309','font-size':11});
+  txt(292,207,'',{id:'xt_iin','text-anchor':'middle','font-size':11,fill:'#1d4ed8','font-weight':700});
+  wire('M340 270H270');gnd(270,270);txt(256,300,'IRET (yerel GND)',{'text-anchor':'middle','font-size':10,fill:'#667085'});
+  // VREG
+  wire('M500 150H560');txt(508,172,'',{id:'xt_vreg','font-size':11,fill:'#b45309','font-weight':700});txt(508,186,'',{id:'xt_iext','font-size':11,fill:'#b45309'});
+  // Çevrim: VLOOP+ → D → RL → V+ ; Q1 ; IO → VLOOP-
+  el('circle',{cx:790,cy:260,r:18,fill:'#fff',stroke:W,'stroke-width':1.8});txt(790,264,'VLOOP',{'text-anchor':'middle','font-size':10});
+  wire('M790 242V110H745');
+  el('rect',{x:705,y:103,width:40,height:14,fill:'#fff',stroke:W,'stroke-width':1.8,rx:2});txt(725,96,'',{id:'xt_prot','text-anchor':'middle','font-size':10});
+  wire('M705 110H690');resH(630,690,110,'xrl');txt(660,94,'',{id:'xt_rl','text-anchor':'middle','font-size':11});
+  wire('M630 110H600V215');dot(600,215);wire('M500 215H600');
+  txt(790,300,'',{id:'xt_vloop','text-anchor':'middle','font-weight':700});
+  txt(660,135,'',{id:'xt_vrl','text-anchor':'middle','font-weight':700,fill:'#15803d','font-size':12});
+  // Q1
+  [wire('M600 215V248'),wire('M500 270H562V270H578'),wire('M600 292V320H500'),
+   el('circle',{cx:600,cy:270,r:22,fill:'#fff',stroke:W,'stroke-width':1.8}),
+   txt(600,274,'Q1',{'text-anchor':'middle','font-size':11,'font-weight':700}),
+   txt(612,244,'C',{'font-size':9,fill:'#667085'}),txt(566,262,'B',{'font-size':9,fill:'#667085'}),txt(612,306,'E',{'font-size':9,fill:'#667085'}),
+   txt(630,274,'',{id:'xt_q1','font-size':11,fill:'#667085'})].forEach(e=>e.classList.add('q1x'));
+  // IO → çevrim dönüşü
+  wire('M340 360H300V470H790V278');gnd(680,470);txt(700,500,'çevrim −',{'font-size':10,fill:'#667085'});
+  txt(530,400,'',{id:'xt_io','font-weight':700,'font-size':15,fill:'#1d4ed8'});
+  txt(530,420,'',{id:'xt_vdev','font-size':11,fill:'#667085'});
+  txt(530,438,'',{id:'xt_tj','font-size':11,fill:'#667085'});
+  el('path',{d:'M790 242V110H600V248M600 292V320H500',fill:'none',stroke:'#2563eb','stroke-width':3,'stroke-dasharray':'6 8','stroke-linecap':'round',id:'xflow',opacity:0});
+  el('path',{d:'M340 360H300V470H790V278',fill:'none',stroke:'#2563eb','stroke-width':3,'stroke-dasharray':'6 8','stroke-linecap':'round',id:'xflow2',opacity:0});
+  TARGET=svg;
+})();
+
+function updateX(){
+  const P=readX(),D=P.D,dm=dmX(P);
+  const r=coreX(P,xIn(P),dm),pw=pwrX(P,r),S=(id,t)=>$(id).textContent=t;
+  const t=tgX();
+  window.stateX={P,r,pw};
+  const ref=D.ref;
+  // etiketler
+  const vm=P.mode==='v';
+  $('xl_cVmin').textContent=vm?'Giriş min':'Giriş akımı min';$('xl_cVmax').textContent=vm?'Giriş max':'Giriş akımı max';
+  $('xu_cVmin').textContent=$('xu_cVmax').textContent=vm?'V':'µA';
+  ['x_vsrc','x_rin'].forEach(k=>$('row_'+k).style.display=vm?'':'none');
+  $('x_vsrc_s').style.display=vm?'':'none';$('x_iinsrc_s').style.display=vm?'none':'';$('row_x_iinsrc').style.display=vm?'none':'';
+  $('row_x_r0').classList.toggle('dim',!P.useOff);
+  $('row_x_q1').classList.toggle('dim',!P.useQ);
+  document.querySelectorAll('.q1x').forEach(e=>e.style.opacity=P.useQ?1:.15);
+  $('g_xr0').style.opacity=P.useOff?1:.15;
+  // şema
+  S('xt_name',D.n);S('xt_vkl',vm?'Vk':'IIN');
+  S('xt_rin',vm?'RIN '+eng(P.rin):'');$('g_xrin').style.display=vm?'':'none';
+  S('xt_r0',P.useOff?'R0 '+eng(P.r0):'R0 yok');S('xt_vref',`${ref} = ${fx(D.vref,3)} V`);
+  S('xt_vsrc',vm?`Vk = ${fx(P.vsrc,3)} V`:`IIN = ${fx(P.iinsrc,1)} µA`);
+  S('xt_iin',`IIN = ${fx(r.iin*1000,1)} µA`);
+  S('xt_vreg','VREG = 5 V');S('xt_iext',`Iext = ${fx(P.iext,2)} mA`);
+  S('xt_vloop',`VLOOP = ${fx(P.vloop,1)} V`);S('xt_prot',P.vprot>0?`−${P.vprot} V`:'yok');
+  S('xt_rl',`RL ${eng(P.rl/1000)}`);S('xt_vrl',`VRL = ${fx(r.vrl,3)} V`);
+  S('xt_io',`IO = ${fx(r.i,3)} mA`);S('xt_vdev',`V+ = ${fx(r.vdev,2)} V`);S('xt_tj',`Tj ≈ ${fx(pw.tj,0)} °C`);
+  S('xt_q1',P.useQ?`${fx(pw.pq,0)} mW`:'');
+  for(const id of ['xflow','xflow2']){const f=$(id);f.setAttribute('opacity',r.i>0.3?0.9:0);f.style.animationDuration=Math.max(0.15,2.4/(1+r.i/4))+'s'}
+  // KPI
+  const kp=[
+   ['main','Çevrim akımı IO',fx(r.i,3)+' mA',`ideal istenen: ${fx(r.iideal,3)} mA`],
+   ['main','Alıcı gerilimi',fx(r.vrl,3)+' V',`RL = ${eng(P.rl/1000)}`],
+   ['','Giriş akımı IIN',fx(r.iin*1000,1)+' µA',vm?`RIN = ${eng(P.rin)}`:'sensör akımı'],
+   ['','Cihaz gerilimi V+',fx(r.vdev,2)+' V','gereken ≥ 7.5 V, ≤ 36 V'],
+   ['',P.useQ?'Q1 gücü':'Çip gücü',fx(P.useQ?pw.pq:pw.pc,0)+' mW',P.useQ?`çip ${fx(pw.pc,0)} mW`:'Q1 yok'],
+   ['','Çip sıcaklığı (Tj)',fx(pw.tj,0)+' °C',`Ta = ${P.ta} °C`],
+   ['','Alt ölçek sınırı',fx(r.imin,2)+' mA','IQ + harici devre akımı'],
+   ['',`${ref}`,fx(D.vref,3)+' V',ref==='VREG'?'±0.1 V (≈ %2)':'±%0.25 maks.']
+  ];
+  $('xkpis').innerHTML=kp.map(k=>`<div class="kpi ${k[0]}"><small>${k[1]}</small><b>${k[2]}</b><small>${k[3]}</small></div>`).join('');
+  $('xsticky').innerHTML=`<div><span>${vm?'Vk':'IIN'}</span> <b>${vm?fx(P.vsrc,3)+' V':fx(P.iinsrc,1)+' µA'}</b></div><div><span>IIN</span> <b>${fx(r.iin*1000,1)} µA</b></div><div><span>IO</span> <b>${fx(r.i,3)} mA</b></div><div><span>Alıcı gerilimi</span> <b>${fx(r.vrl,3)} V</b></div>`+
+   (r.compLim?'<div class="w"><b class="w">Çevrim uyumu aşıldı!</b></div>':'')+(r.limLim?'<div class="w"><b class="w">32 mA sınırı</b></div>':'')+(r.under?'<div class="w"><b class="w">Alt ölçek sınırı</b></div>':'');
+  // uyarılar
+  const m=[],add=(c,s)=>m.push(`<li class="${c}">${s}</li>`);
+  if(P.vloop>40)add('bad','VLOOP mutlak maksimum 40 V değerini aşıyor.');
+  if(r.vdev>36&&r.vdev<=40)add('warn',`Cihaz gerilimi ${fx(r.vdev,1)} V: önerilen 36 V üstünde (mutlak maks. 40 V). Seri direnç veya zener ekle.`);
+  else if(r.vdev>40)add('bad',`Cihaz gerilimi ${fx(r.vdev,1)} V: mutlak maksimum 40 V aşıldı.`);
+  if(r.compLim)add('bad',`Çevrim uyumu aşıldı: akım ${fx(r.icomp,2)} mA ile sınırlı (V+ en az 7.5 V olmalı). RL'yi küçült veya VLOOP'u artır; gereken en az VLOOP ≈ ${fx(r.io*P.rl/1000+7.5+P.vprot,1)} V.`);
+  if(r.limLim)add('warn','Akım 32 mA aşırı ölçek sınırında kırpılıyor.');
+  if(r.under)add('warn',`Alt ölçek sınırı: çıkış en az ${fx(r.imin,2)} mA olur (IQ ≈ ${D.iq} mA + harici devre akımı). 0 mA üretilemez.`);
+  if(r.iideal>25&&!r.limLim)add('warn','Akım 25 mA üstünde: doğrusal aralığın dışında.');
+  if(P.iext>3.5)add('warn','Harici devre akımı 3.5 mA üstünde: çıkış 4 mA altına inemez.');
+  if(P.iext>5)add('bad','VREG en çok yaklaşık 5 mA verebilir; harici devre akımını düşür.');
+  if(vm&&t.Vmax/ P.rin*1000>0&&r.iin*1000>260)add('warn','IIN 250 µA üstünde: doğrusal aralığın (25 mA) dışına çıkıyor.');
+  if(P.useQ&&pw.pq>P.q1max)add('bad',`Q1 gücü ${fx(pw.pq,0)} mW, girilen sınır ${fx(P.q1max,0)} mW'ı aşıyor.`);
+  if(!P.useQ&&pw.tj>110)add('warn',`Q1 yok: çip gücü ${fx(pw.pc,0)} mW, Tj ≈ ${fx(pw.tj,0)} °C. Yüksek VLOOP ve akımda Q1 gerekir.`);
+  if(pw.tj>D.tmax+40)add('bad',`Çip sıcaklığı ${fx(pw.tj,0)} °C (maks. Tj 165 °C).`);
+  if(P.ta>D.tmax)add('warn',`Ortam sıcaklığı belirtilen ${D.tmax} °C üstünde.`);
+  if(!m.length)add('ok','Tüm kontroller geçti: çevrim uyumu yeterli, akım aralığında.');
+  $('xmsgs').innerHTML=m.join('');
+  drawChartX();drawTableX();drawBudgetX();drawSupplyX();drawBOMX();drawCheckX();translateAll();
+}
+function drawChartX(){
+  const cv=$('chartx'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const {P}=window.stateX,dm=dmX(P),x0=num('xx_min'),x1=Math.max(num('xx_max'),x0+0.01);
+  const N=80,pts=[],bnd=[];let ymax=22;
+  for(let k=0;k<=N;k++){const x=x0+(x1-x0)*k/N,r=coreX(P,x,dm);pts.push([x,r.i]);ymax=Math.max(ymax,r.i);
+    if($('xband').checked){const b=worstX(P,x);bnd.push([x,b[0],b[1]]);ymax=Math.max(ymax,b[1])}}
+  const ys=niceStep(ymax*1.08,6),Y1=Math.ceil(ymax*1.05/ys)*ys,L=52,R=14,T=10,B=34,pw=w-L-R,ph=h-T-B;
+  const X=v=>L+(v-x0)/(x1-x0)*pw,Y=v=>T+ph-(v/Y1)*ph;
+  c.font='12px Segoe UI';c.lineWidth=1;c.strokeStyle='#e5e8ef';c.fillStyle='#667085';c.textAlign='right';
+  for(let y=0;y<=Y1+1e-9;y+=ys){c.beginPath();c.moveTo(L,Y(y));c.lineTo(w-R,Y(y));c.stroke();c.fillText((+y.toPrecision(4)).toString(),L-6,Y(y)+4)}
+  const xs=niceStep(x1-x0,8);c.textAlign='center';
+  for(let x=Math.ceil(x0/xs)*xs;x<=x1+1e-9;x+=xs){c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),T+ph);c.stroke();c.fillText((+x.toPrecision(4)).toString(),X(x),h-16)}
+  c.fillStyle='#1d2433';c.fillText(TR(P.mode==='v'?'Kaynak gerilimi Vk (V)':'Giriş akımı IIN (µA)'),L+pw/2,h-2);
+  c.save();c.translate(12,T+ph/2);c.rotate(-Math.PI/2);c.fillText(TR('Çevrim akımı (mA)'),0,0);c.restore();
+  c.setLineDash([4,4]);c.strokeStyle='#b8c0d0';for(const v of [4,20]){c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-R,Y(v));c.stroke()}
+  c.strokeStyle='#dc2626';c.beginPath();c.moveTo(L,Y(32));c.lineTo(w-R,Y(32));c.stroke();c.fillStyle='#dc2626';c.textAlign='left';c.fillText(TR('Aşırı ölçek sınırı')+' 32 mA',L+6,Y(32)-4);c.setLineDash([]);
+  if(bnd.length){c.fillStyle='rgba(37,99,235,.16)';c.beginPath();bnd.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[2])):c.moveTo(X(p[0]),Y(p[2])));for(let i=bnd.length-1;i>=0;i--)c.lineTo(X(bnd[i][0]),Y(bnd[i][1]));c.closePath();c.fill()}
+  c.strokeStyle='#2563eb';c.lineWidth=2.4;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();
+  const r=window.stateX.r,xv=xIn(P);
+  if(xv>=x0&&xv<=x1){c.setLineDash([3,3]);c.strokeStyle='#dc2626';c.lineWidth=1;c.beginPath();c.moveTo(X(xv),T);c.lineTo(X(xv),T+ph);c.stroke();c.setLineDash([]);
+    c.fillStyle='#dc2626';c.beginPath();c.arc(X(xv),Y(r.i),5,0,7);c.fill();c.textAlign=X(xv)>w-120?'right':'left';c.fillText(`${fx(r.i,2)} mA`,X(xv)+(X(xv)>w-120?-9:9),Math.max(Y(r.i)-8,T+12))}
+  cv._map={L,pw,x0,x1};
+}
+(function(){const cv=$('chartx');let down=false;
+  const set=e=>{const m=cv._map;if(!m)return;const rc=cv.getBoundingClientRect();let v=m.x0+(e.clientX-rc.left-m.L)/m.pw*(m.x1-m.x0);v=Math.min(Math.max(v,m.x0),m.x1);
+    const id=$('x_mode').value==='v'?'x_vsrc':'x_iinsrc';$(id).value=v.toFixed(3);$(id+'_s').value=v;updateX()};
+  cv.addEventListener('mousedown',e=>{down=true;set(e)});window.addEventListener('mouseup',()=>down=false);cv.addEventListener('mousemove',e=>{if(down)set(e)});})();
+function drawTableX(){
+  const {P}=window.stateX,dm=dmX(P),t=tgX();
+  const rows=[0,.25,.5,.75,1].map(f=>{const x=t.Vmin+(t.Vmax-t.Vmin)*f,r=coreX(P,x,dm),b=worstX(P,x);
+    return `<tr><td>${fx(x,P.mode==='v'?3:1)} ${P.mode==='v'?'V':'µA'}</td><td>${fx(r.iin*1000,1)} µA</td><td>${fx(r.i,3)} mA</td><td>${fx(r.vrl,3)} V</td><td>${fx(b[0],3)} … ${fx(b[1],3)} mA</td></tr>`}).join('');
+  $('tblx').innerHTML=`<tr><th>${P.mode==='v'?'Kaynak Vk':'Giriş akımı'}</th><th>IIN</th><th>IO</th><th>Alıcı gerilimi</th><th>En kötü durum IO</th></tr>`+rows;
+}
+function endsX(P,d){const t=tgX();let m=0;for(const v of [t.Vmin,t.Vmax])m=Math.max(m,Math.abs(coreX(P,v,d).iideal-coreX(P,v,NOMX).iideal));return m}
+function drawBudgetX(){
+  const {P}=window.stateX,D=P.D,t=tgX(),span=t.Imax-t.Imin>0?t.Imax-t.Imin:16,rows=[],add=(g,n,ma)=>{if(ma>1e-7)rows.push([g,n,ma])};
+  const n0=coreX(P,t.Vmin,NOMX).iideal,n1=coreX(P,t.Vmax,NOMX).iideal;
+  add('Sabit','Nominal sapma (E96 yuvarlama)',Math.max(Math.abs(n0-t.Imin),Math.abs(n1-t.Imax)));
+  if(P.mode==='v')add('Başlangıç',`RIN toleransı (±${fx(P.tol*100,2)} %)`,endsX(P,mkx({k:[1+P.tol,1]})));
+  if(P.useOff){add('Başlangıç',`R0 toleransı (±${fx(P.tol*100,2)} %)`,endsX(P,mkx({k:[1,1+P.tol]})));
+    add('Başlangıç',`${D.ref} doğruluğu (±%${fx(D.vtol*100,2)} maks.)`,endsX(P,mkx({vr:1+D.vtol})))}
+  if(P.mode==='v')add('Başlangıç',`Giriş ofset gerilimi (maks. ${fx(D.vos*1e6,0)} µV)`,endsX(P,mkx({vos:D.vos})));
+  add('Başlangıç',`Span hatası (maks. %${fx(D.span*100,2)})`,endsX(P,mkx({span:D.span})));
+  add('Başlangıç','Giriş kutuplama akımı (≈ 60 nA)',endsX(P,mkx({ib:6e-5})));
+  add('Başlangıç',`Doğrusalsızlık (maks. %${fx(D.nl*100,3)} span)`,D.nl*span);
+  const dT=Math.max(Math.abs(P.ta-25),Math.abs(P.tmin-25));
+  if(dT>0){
+    let s=0;if(P.mode==='v')s+=endsX(P,mkx({k:[1+P.tc*1e-6*dT,1]}));if(P.useOff)s+=endsX(P,mkx({k:[1,1+P.tc*1e-6*dT]}));
+    add('Sıcaklık',`Direnç sıcaklık katsayısı (${P.tc} ppm/°C, ΔT=${dT} °C)`,s);
+    if(P.useOff)add('Sıcaklık',`${D.ref} sürüklenmesi (${fx(D.vd*1e6,0)} ppm/°C)`,endsX(P,mkx({vr:1+D.vd*dT})));
+    if(P.mode==='v')add('Sıcaklık',`Ofset sürüklenmesi (${fx(D.vosd,1)} µV/°C)`,endsX(P,mkx({vos:D.vosd*1e-6*dT})));
+    add('Sıcaklık','Span sürüklenmesi (20 ppm/°C)',endsX(P,mkx({span:D.spd*dT})));
+    add('Sıcaklık','Kutuplama akımı sürüklenmesi (150 pA/°C)',endsX(P,mkx({ib:1.5e-7*dT})));
+  }
+  const mx=Math.max(...rows.map(r=>r[2]),1e-9),worst=rows.reduce((a,r)=>a+r[2],0),rss=Math.sqrt(rows.reduce((a,r)=>a+r[2]*r[2],0)),pc=ma=>fx(ma/span*100,3)+' %';
+  $('budgetx').innerHTML='<tr><th>Hata kaynağı</th><th>Grup</th><th>mA</th><th>% span</th><th></th></tr>'+
+   rows.map(r=>`<tr><td>${r[1]}</td><td>${r[0]}</td><td>${fx(r[2],4)}</td><td>${pc(r[2])}</td><td><div class="bar"><div style="width:${r[2]/mx*100}%"></div></div></td></tr>`).join('')+
+   `<tr class="tot"><td>Toplam – en kötü durum</td><td></td><td>${fx(worst,4)}</td><td>${pc(worst)}</td><td></td></tr><tr class="tot"><td>Toplam – RSS</td><td></td><td>${fx(rss,4)}</td><td>${pc(rss)}</td><td></td></tr>`;
+  const top=rows.reduce((a,r)=>r[2]>a[2]?r:a,rows[0]);let tip='';
+  if(top){if(top[1].includes('doğruluğu'))tip=D.ref==='VREG'?'En büyük katkı VREG\'in ±0.1 V doğruluğundan. 4 mA ofsetini hassas bir harici referanstan (REF3025 gibi) türet.':'En büyük katkı iç referanstan. Daha hassas harici referans kullan ya da yazılımla kalibre et.';
+    else if(top[1].includes('Nominal'))tip='En büyük katkı E96 yuvarlamasından. RIN\'e seri küçük bir direnç ekle, E192 değer kullan ya da kalibre et.';
+    else if(top[1].includes('toleransı'))tip='En büyük katkı direnç toleransından. Daha sıkı tolerans (%0.05) kullan.';
+    else if(top[1].includes('sıcaklık katsayısı'))tip='En büyük katkı direnç sıcaklık katsayısından. 10 ppm/°C veya daha iyi ince film direnç kullan.';
+    else if(top[1].includes('ofset gerilimi'))tip='Giriş span\'ı küçük olduğu için ofset gerilimi baskın. Giriş tam skalasını en az 0.5 V yap.'}
+  $('budgetNotex').innerHTML=`Kalibrasyonsuz beklenen doğruluk: ±${pc(rss)} (RSS), garanti üst sınır ±${pc(worst)}. `+tip;
+}
+function drawSupplyX(){
+  const {P}=window.stateX,t=tgX(),dm=NOMX,ifs=Math.max(coreX(P,t.Vmax,dm).iideal,0),imn=Math.max(coreX(P,t.Vmin,dm).iideal,coreX(P,t.Vmin,dm).imin);
+  const list=[12,15,18,24,30,36,40];if(!list.includes(P.vloop))list.push(P.vloop);list.sort((a,b)=>a-b);
+  const rows=list.map(v=>{
+    const rlmax=Math.max((v-P.vprot-7.5)/Math.max(ifs,1e-6)*1000,0),okRL=P.rl<=rlmax;
+    const vmax=v-P.vprot-imn*P.rl/1000,okV=vmax<=36;
+    const q=Math.max(v-P.vprot-ifs*P.rl/1000,0)*ifs,q2=Math.max(vmax,0)*imn,pq=Math.max(q,q2);
+    return `<tr${v===P.vloop?' style="background:#eef4ff;font-weight:600"':''}><td>${fx(v,1)} V${v===P.vloop?' (seçili)':''}</td><td>${fx(rlmax,0)} Ω</td><td class="${okRL?'okc':'badc'}">${okRL?'yeterli':'yetersiz'}</td><td class="${okV?'okc':'warnc'}">${fx(vmax,1)} V</td><td class="${P.useQ?(pq<=P.q1max?'okc':'warnc'):''}">${fx(pq,0)} mW</td></tr>`}).join('');
+  $('supplyx').innerHTML=`<tr><th>VLOOP</th><th>Maks. RL @ ${fx(ifs,2)} mA</th><th>RL = ${fx(P.rl,0)} Ω</th><th>V+ @ alt ölçek</th><th>${P.useQ?'Q1':'Çip'} gücü (en kötü)</th></tr>`+rows;
+  $('supplyNotex').innerHTML=`Mevcut RL için gereken en düşük VLOOP: <b>${fx(ifs*P.rl/1000+7.5+P.vprot,2)} V</b> (V+ ≥ 7.5 V ve koruma düşümü ${P.vprot} V dahil). Alt ölçekte cihaz gerilimi en yüksektir; 36 V'u aşıyorsa seri direnç veya zener kullan.`;
+}
+function drawBOMX(){
+  const {P}=window.stateX,D=P.D,t=tgX(),vm=P.mode==='v',L=[];
+  const ifs=Math.max(coreX(P,t.Vmax,NOMX).iideal,0),r=coreX(P,t.Vmax,NOMX),pw=pwrX(P,r);
+  const add=(a,b,c,d)=>L.push(`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`);
+  add('U1',`${D.n} (${P.dev==='117'?'VSSOP-8 / VSON-8':'SOIC-8'})`,'2 telli 4–20 mA çevrim vericisi',`Çip gücü ≈ ${fx(pw.pc,0)} mW, Tj ≈ ${fx(pw.tj,0)} °C (Ta=${P.ta} °C)`);
+  if(vm){const pr=t.Vmax*t.Vmax/Math.max(P.rin,1e-6);add('RIN',eng(P.rin),'Gerilim → akım dönüşümü (IO = 100·V/RIN)',`%0.1, ≤ 25 ppm/°C ince film · ${fx(pr,2)} mW → ${pclass(pr)}`)}
+  if(P.useOff){const po=D.vref*D.vref/Math.max(P.r0,1e-6);add('R0',eng(P.r0),`4 mA ofseti (${D.ref} → IIN)`,`%0.1 · ${fx(po,2)} mW → ${pclass(po)}`)}
+  if(P.useQ){const q=Math.max(pwrX(P,coreX(P,t.Vmax,NOMX)).pq,pwrX(P,coreX(P,t.Vmin,NOMX)).pq);
+    const pick=q<250?'MMBTA28-7-F (SOT-23)':q<900?'FCX690BTA (SOT-89)':'2N4922G (TO-126, soğutuculu)';
+    add('Q1',`NPN, VCEO ≥ ${Math.ceil(P.vloop*1.5/10)*10} V`,'Çıkış akımının büyük kısmını taşır',`Gücü ≈ ${fx(q,0)} mW. Veri sayfası örnekleri: 2N4922G (TO-126), FCX690BTA (SOT-89), MMBTA28-7-F (SOT-23). Önerilen: ${pick}; ısıl derating'i kontrol et. MOSFET önerilmez.`)}
+  else add('Q1','— (yok)','Harici transistör',`<span style="color:#dc2626">Yüksek VLOOP ve akımda çip kendi kendini ısıtır: Tj ≈ ${fx(pw.tj,0)} °C</span>`);
+  add('C_loop','10 nF (V+ – IO)','Çevrim kararlılığı','HART için 2–3 nF kullan. Düşük ESR\'li seramik');
+  add('C_byp','100 nF seramik','V+ dekuplajı','Besleme pinine mümkün olduğunca yakın');
+  add('D_prot',P.vprot>=1.4?'Diyot köprüsü (1N4148 ×4)':P.vprot>0?'Seri diyot':'—','Ters bağlantı koruması',`Düşüm ${P.vprot} V; uyum gerilimine eklenir (≈ 9 V uyum köprüyle)`);
+  add('D_tvs','Zener / TVS ≈ 36 V (1N4753A, P6KE39A)','Aşırı gerilim koruması','Zener kullanılıyorsa ters bağlantı için seri diyot da gerekir');
+  if(P.useOff||P.iext>0)add('C_ref',D.ref==='VREF'?'CHF 10 pF–0.5 µF + CLF 2.2–22 µF, RISO 10 Ω veya RCOMP 50 Ω':'—','VREF kapasitif yük kararlılığı','Yalnızca VREF pinine kondansatör bağlanırsa (veri sayfası Şekil 8-4)');
+  add('RL',eng(P.rl/1000),'Alıcı şöntü + hat',`${fx(ifs*ifs*P.rl/1000,1)} mW → ${pclass(ifs*ifs*P.rl/1000)}`);
+  $('bomx').innerHTML='<tr><th>Ref</th><th>Değer</th><th>Görev</th><th>Not / güç</th></tr>'+L.join('');
+  $('bomx').querySelectorAll('td,th').forEach(e=>e.style.textAlign='left');
+}
+function drawCheckX(){
+  const {P}=window.stateX,D=P.D,t=tgX(),L=[],add=(c,s,sub)=>L.push(`<li class="${c}"><i>${{ok:'✔',bad:'✖',warn:'!',man:'•'}[c]}</i><div>${s}${sub?`<small>${sub}</small>`:''}</div></li>`);
+  const rf=coreX(P,t.Vmax,NOMX),r0=coreX(P,t.Vmin,NOMX),pw=pwrX(P,rf);
+  add(rf.compLim?'bad':'ok','Tam skalada V+ ≥ 7.5 V',`V+ = ${fx(rf.vdev,2)} V`);
+  add(r0.vdev<=36?'ok':'warn','Alt ölçekte V+ ≤ 36 V (mutlak maks. 40 V)',`V+ = ${fx(r0.vdev,2)} V`);
+  add(rf.iideal<=25?'ok':rf.iideal<=32?'warn':'bad','Tam skala akım ≤ 25 mA',`IFS = ${fx(rf.iideal,2)} mA`);
+  add(t.Imin>=D.imin+P.iext?'ok':'bad',`Alt ölçek ≥ IQ + harici akım (${fx(D.imin+P.iext,2)} mA)`,`Hedef alt uç ${fx(t.Imin,2)} mA`);
+  add(pw.tj<=110?'ok':pw.tj<=D.tmax+40?'warn':'bad','Çip sıcaklığı sınır içinde',`Tj ≈ ${fx(pw.tj,0)} °C`);
+  if(P.useQ)add(pw.pq<=P.q1max?'ok':'bad','Q1 gücü sınır içinde',`${fx(pw.pq,0)} mW / ${fx(P.q1max,0)} mW`);
+  else add('warn','Q1 yok: çip gücü yüksek olabilir','Yüksek VLOOP ve akımda harici transistör önerilir');
+  if(P.dev==='117'&&P.useOff)add('warn','Ofset referansı VREG\'den alınıyor (±0.1 V ≈ %2)','Hassas 4 mA için harici referans veya kalibrasyon şart');
+  else if(P.useOff)add('warn',`Ofset referansı ${D.ref} (maks. ±%0.25)`,'Daha hassas sonuç için harici referans düşün');
+  add('man','Harici devrenin tüm dönüş akımı IRET\'ten geçmeli','Aksi halde çevrim akımı hatalı olur');
+  add('man','Giriş tam skalası ≥ 0.5 V','Ofset gerilimi ve sürüklenme etkisini azaltır');
+  add('man','V+ ile IO arasında 10 nF (HART için 2–3 nF)','Çevrim kararlılığı');
+  add('man','Ters bağlantı için seri diyot veya diyot köprüsü, aşırı gerilim için zener/TVS','');
+  add('man','Q1\'i çipten uzağa, ısıyı dışarı iletecek şekilde yerleştir','Q1\'in ısısı çipte ısıl hataya yol açar');
+  $('checkx').innerHTML=L.join('');
+}
+function solveX(snap){solveX0(snap);translateAll()}
+function solveX0(snap){
+  const P=readX(),D=P.D,t=tgX(),dV=t.Vmax-t.Vmin,dI=t.Imax-t.Imin,q=v=>snap?e96(v):+v.toPrecision(5),info=$('xcInfo');
+  if(!(dV>0)||!(dI>0)){info.textContent='Aralıklar geçersiz (max > min olmalı).';return}
+  if(t.Imin<D.imin){info.textContent=`Alt uç ${fx(D.imin,2)} mA altına inemez (IQ sınırı).`;return}
+  const vm=P.mode==='v';let rin=0,r0=0,use=false,how='';
+  if(vm){
+    rin=100*dV/dI;const off=t.Imin/100-t.Vmin/rin;
+    if(off>1e-6){r0=D.vref/off;use=true;how=`RIN = 100·ΔV/ΔI, R0 = ${D.ref}/(Imin/100 − Vmin/RIN)`}
+    else if(off<-1e-6){info.textContent='Bu aralık için negatif ofset gerekir: alt uç gerilimi fazla yüksek veya alt akım fazla düşük.';return}
+    else how='Ofset gerekmez: yalnızca RIN.';
+  }else{
+    if(Math.abs(dI-100*dV/1000)/dI>0.01){info.textContent=`Akım girişinde kazanç sabit 100: ΔIO = 100·ΔIIN (ΔIIN ≈ ${fx(dI*10,1)} µA olmalı).`;return}
+    const off=t.Imin/100-t.Vmin/1000;
+    if(off>1e-6){r0=D.vref/off;use=true;how=`R0 = ${D.ref}/(Imin/100 − IIN,min)`}else how='Ofset gerekmez.';
+  }
+  if(vm)$('x_rin').value=q(rin);
+  $('x_useoff').checked=use;if(use)$('x_r0').value=q(r0);
+  const mid=(t.Vmin+t.Vmax)/2,id=vm?'x_vsrc':'x_iinsrc';$(id).value=mid;$(id+'_s').value=mid;
+  const dv=dV;$('xx_min').value=Math.max(0,+(t.Vmin-0.1*dv).toFixed(3));$('xx_max').value=+(t.Vmax+0.1*dv).toFixed(3);
+  if(vm&&t.Vmax/rin*100>25.5)info.textContent+='';
+  info.innerHTML=`<b>${how}</b><br>`+(vm?`RIN = ${eng(q(rin))}`:'')+(use?`${vm?', ':''}R0 = ${eng(q(r0))}`:'')+(snap?'<br>E96 yuvarlama nedeniyle uç değerlerdeki küçük sapmaları tabloda gör.':'');
+  updateX();
+}
+const PRESETSX=[
+ ['0–5 V → 4–20 mA','v',0,5,4,20],['0–10 V → 4–20 mA','v',0,10,4,20],['1–5 V → 4–20 mA','v',1,5,4,20],
+ ['0.8–4 V → 4–20 mA (RIN 20 kΩ)','v',0.8,4,4,20],['0–3.3 V → 4–20 mA','v',0,3.3,4,20],['0–2.5 V → 4–20 mA','v',0,2.5,4,20],
+ ['0–1.8 V → 4–20 mA','v',0,1.8,4,20],['0–5 V → 0.25–20 mA','v',0,5,0.25,20],['IIN 0–160 µA → 4–20 mA','i',0,160,4,20]
+];
+function buildPresetsX(){
+  const box=$('xpresets');box.innerHTML='';
+  for(const p of PRESETSX){const b=document.createElement('button');b.textContent=p[0];if(p[1]==='i')b.style.borderColor='#15803d';
+    b.onclick=()=>{$('x_mode').value=p[1];$('xc_Vmin').value=p[2];$('xc_Vmax').value=p[3];$('xc_Imin').value=p[4];$('xc_Imax').value=p[5];
+      $('x_iext').value=0;$('x_rl').value=250;if(num('x_vloop')<12){$('x_vloop').value=24;$('x_vloop_s').value=24}$('xc_E96').checked=true;solveX(true)};
+    box.appendChild(b)}
+}
+buildPresetsX();
+for(const [pid,items] of XG)for(const it of items){const a=$(it.id);if(!a)continue;
+  a.addEventListener('input',()=>{const s=$(it.id+'_s');if(s)s.value=a.value;updateX()});
+  const s=$(it.id+'_s');if(s)s.addEventListener('input',()=>{a.value=s.value;updateX()})}
+$('x_dev').addEventListener('change',()=>{const D=XD[$('x_dev').value];$('x_theta').value=D.theta;$('x_ta').value=Math.min(num('x_ta'),D.tmax);solveX($('xc_E96').checked)});
+['xc_Vmin','xc_Vmax','xc_Imin','xc_Imax','xx_min','xx_max','xband'].forEach(id=>$(id).addEventListener('input',updateX));
+$('xcApply').onclick=()=>solveX($('xc_E96').checked);
+window.addEventListener('resize',()=>{if(TAB==='11x')drawChartX()});
+
+function setTab(t){
+  if(t===TAB)return;
+  TAB=t;document.body.classList.toggle('is11x',t==='11x');
+  if(t==='11x'){
+    $('ttl').textContent='XTR115 / 116 / 117 Devre Simülatörü';
+    $('hsub').textContent='2 telli 4–20 mA akım çevrimi vericisi · Model: TI XTR115/116 (SBOS124C) ve XTR117 (SBOS344E) veri sayfaları';
+    if(!window.stateX)$('xpresets').firstChild.click();else updateX();
+  }else{
+    if(DEV!==t)setDev(t);
+    $('ttl').textContent=DEV==='200'?'XTR200 Devre Simülatörü':'XTR111 Devre Simülatörü';
+    $('hsub').textContent=DEV==='200'?'Gerilim → akım / gerilim çevirici (0–5 V giriş, 4–20 mA / 0–20 mA veya 0–18.75 V) · Model: TI XTR200 veri sayfası SBOSAL6A, EVM SBOU323':'Gerilim → akım çevirici (4–20 mA / 0–20 mA / 0–5 V) · Model: TI XTR111 veri sayfası SBOS375D';
+    update();
+  }
+  for(const [id,k] of [['dev111','111'],['dev200','200'],['dev11x','11x']])$(id).classList.toggle('on',TAB===k);
+  translateAll();
+}
+$('dev111').onclick=()=>setTab('111');$('dev200').onclick=()=>setTab('200');$('dev11x').onclick=()=>setTab('11x');
 
 /* ---------------- Olaylar ---------------- */
 $('vregSet').addEventListener('input',()=>{ // istenen Vreg → R1
